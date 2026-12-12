@@ -15,3 +15,4 @@ python3 -B ../implementation/replay.py | sed -n '2,12988p' | cut -d, -f3 > "$wor
 test "$(wc -l < "$work/lean")" -eq 12987
 cmp "$work/reference" "$work/lean"
 echo "Lean and Python agree on 12,987 single-block checks."
+lake env lean --run AngleVectors.lean | node ../ci/check-angles.mjs

@@ -80,9 +80,33 @@ digits without enumerating full records. The finite coprimality certificate
 is checked by the kernel. The unrestricted decimal uniqueness proof is
 independent of this thirteen-position window.
 
+## Compass notation in the [Degree Lab](https://ivan-fr.github.io/tau-1000/angles/)
+
+The [Lean model](lean/Tau1000/Angle.lean) counts integer nanodegrees.
+East, North, West and South correspond to 0°, 90°, 180° and 270°.
+Positive turns go counterclockwise. For example, the kernel checks both
+directions of the conversion
+
+`N − 021° · 319 m° · 621 µ° · 503 n°` = `68.680378497°`.
+
+* `quarter_turn` verifies the four axes and their order. `compose` verifies
+  that wrapping between rotations preserves the resulting direction.
+* `shortest` minimizes the absolute offset. The interval (−180°, 180°]
+  resolves the half-turn tie in favor of +180°.
+* `compass_unique` proves that **for each fixed reference** every direction
+  has exactly one canonical signed four-block record. Zero has no negative
+  sign. Omitted blocks count as zero. Each coefficient uses the existing
+  three-digit encoding.
+* `round_trip`, `recover` and `change_reference` distinguish a direction
+  modulo 360° from an accumulated angle. The needle cannot distinguish
+  0°, 360° and 720°. The display keeps 360° for positive whole turns.
+* `js_agrees` and `js_wrap` prove the remainder formulas using truncating
+  division, including negative inputs. The JavaScript parser, SVG rendering
+  and floating-point coordinates are outside the kernel proof.
+
 ## Reproduce the checks
 
-Install Python 3.10 or later, Julia 1.11 or later and Lean via elan.
+Install Python 3.10 or later, Julia 1.11 or later, Node.js 22 or later and Lean via elan.
 From the repository root run
 
 ```sh
@@ -95,6 +119,9 @@ bash ci/compare.sh
   exact fractions, quantization and 77,922 exchange differences.
 * Lean builds the proofs, audits axiom dependencies and independently
   evaluates 12,987 single-block residues for comparison with Python.
+  [The compass comparison](ci/check-angles.mjs) also checks the actual
+  page functions against 1,564 Lean results across all four references,
+  including multiple turns, block boundaries and single-nanodegree steps.
 * Julia works from a fixed integer scale and checks substitutions and
   exchanges directly. CI compares the Julia and Python outputs byte for
   byte on 12,999 value records and four window widths.
