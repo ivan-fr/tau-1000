@@ -60,23 +60,32 @@ window.addEventListener('load',()=>{
       dial.querySelectorAll('#fields input').forEach((input,j)=>enter(input,args[j]));
     };
     const direction=()=>el('#headingLine').textContent;
-    assert(direction()==='North toward East' && el('#degs').textContent==='90.5°','initial heading');
-    for(const [i,name] of ['North','East','South','West','Northeast','Southeast','Southwest','Northwest'].entries()){
+    const setHybrid=text=>{el('#expression').value=text;el('#hybridForm').requestSubmit()};
+    const sample='N − 021° · 319 m° · 621 µ° · 503 n°';
+    assert(direction()===sample && el('#degs').textContent==='68.680378497°','signed offset');
+    for(const [i,name] of ['N','E','S','W'].entries()){
       el('#headings').children[i].click();
-      assert(direction()===name,'compass shortcut '+name);
+      assert(direction().startsWith(name) && el('#degs').textContent==='68.680378497°','reference '+name);
     }
-    convert(1,'89.999999999');
-    assert(direction()==='North toward West','west of north');
+    setHybrid(sample.replace('N','090°'));
+    assert(direction()===sample && dial.defaultView.measurementLine().includes(sample),'normalize and export');
+    setHybrid('N + 001 n°');
+    assert(el('#degs').textContent==='90.000000001°','east of north');
+    setHybrid(sample);
+    assert(el('#degs').textContent==='68.680378497°','parse compass input');
+    setHybrid('O − 001 n°');
+    assert(direction()==='W − 001 n°' && el('#degs').textContent==='359.999999999°','west alias');
     el('#step').value='1';el('#right').click();
-    assert(direction()==='North','north carry');
-    el('#right').click();
-    assert(direction()==='North toward East' && dial.defaultView.measurementLine().includes('Direction North toward East'),'compass export');
-    convert(1,'0');el('#left').click();
-    assert(el('#degs').textContent==='359.999999999°' && direction()==='West toward South','negative wrap');
-    el('#right').click();
-    assert(el('#degs').textContent==='360°' && direction()==='West','nano carry');
-    el('#right').click();
-    assert(direction()==='West toward North','positive wrap');
+    assert(direction()==='W' && el('#degs').textContent==='360°','nano carry');
+    el('#left').click();
+    assert(direction()==='W − 001 n°','nano borrow');
+    setHybrid('S → 090°');
+    assert(el('#degs').textContent==='360°','south clockwise');
+    setHybrid('E ← 090°');
+    assert(el('#degs').textContent==='90°','east counterclockwise');
+    for(const bad of ['N + 001 n° · 002 m°','22° + 1°','N - 0,1','N +','+alert(1)']){
+      setHybrid(bad);assert(el('#hybridHelp.error'),'invalid offset '+bad);
+    }
     for(const [i,n] of [0,30,45,60,90,120,180,270,360].entries()){
       el('#presets').children[i].click();
       assert(+el('#slider').value===n*1e9,'preset '+i);

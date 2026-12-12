@@ -135,13 +135,22 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 #headings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 #headings button{padding:5px 0;font-size:13px;min-height:36px}
 #headings [aria-pressed=true]{color:var(--amber);background:#352a20;border-color:#c28250}
+#hybridForm{display:flex;gap:8px;align-items:center}
+#hybridForm input{flex:1}
+#hybridForm button{padding-inline:12px}
 #bearing{color:var(--mint);font:500 14px var(--mono)}
 #direction{font:13px var(--mono);color:var(--mint)}
+#zero{font-size:12px}
+#hybridHelp{font-size:12px;line-height:1.55}
 #orbit .axisLetter{fill:var(--amber);font-size:15px;font-weight:bold;paint-order:stroke;stroke:#0b151e;stroke-width:4}
 #offsetArc,#headingAxis,#axisLetter{pointer-events:none}
+#offsetExamples{display:flex;gap:6px;flex-wrap:wrap}
+#offsetExamples button{font-family:var(--mono);min-height:32px;font-size:13px;padding:4px 10px}
+#offsetExamples button:last-child{margin-left:auto}
 @media(max-width:1020px){.hybrid{padding:18px}.hybrid .controls{padding-left:6px}#headings button{font-size:12px}}
 @media(max-width:860px){.hybrid{grid-template-columns:1fr;gap:16px}.hybrid .measure,.hybrid .controls{padding:0}#headingLine{font-size:32px}#headingLine.long{font-size:20px}}
-@media(max-width:510px){.hybrid{padding:14px}#offsetBlocks,#direction{font-size:12px}#headingLine{font-size:clamp(19px,5.9vw,28px)}}
+@media(max-width:390px){#hybridForm{display:grid;grid-template-columns:1fr}#expression{font-size:14px}}
+@media(max-width:510px){.hybrid{padding:14px}#headings{display:flex;flex-wrap:wrap}#headings button{flex:1 0 17%;font-size:13px}#hybridForm button{padding-inline:7px}#offsetBlocks,#direction{font-size:12px}#offsetExamples button{padding:4px 7px;font-size:12px}#offsetExamples button:last-child{margin-left:0}#headingLine.long{font-size:17px}}
 .equivalent{border-block:1px solid var(--rule);padding:11px 0}
 #degs{font:17px var(--mono);color:var(--mint);overflow-wrap:anywhere}
 .fine{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
@@ -163,17 +172,26 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 </header>
 <main>
 <div class="intro row"><div><h1>Degree lab</h1><p>North is 90°. Angles increase clockwise from West.</p></div><div class="formula">1° = 1 000 m°<br>1 m° = 1 000 µ°<br>1 µ° = 1 000 n°</div></div>
-<section class="panel hybrid" aria-label="Compass direction">
+<section class="panel hybrid" aria-label="Hybrid notation">
 <div class="measure">
- <div class="row"><h2>Compass direction</h2><output id="bearing"></output></div>
+ <div class="row"><h2>Compass ± offset</h2><output id="bearing"></output></div>
  <output id="headingLine"></output>
  <div id="direction"></div>
  <div id="offsetBlocks"></div>
 </div>
 <div class="controls">
- <h2>Point the dial</h2>
- <div id="headings" role="group" aria-label="Compass shortcuts"></div>
- <div class="note">Pick a direction, then drag the dial for a finer adjustment.</div>
+ <div id="headings" role="group" aria-label="Compass reference"></div>
+ <form id="hybridForm">
+  <input id="expression" aria-label="Heading and signed offset in degree blocks" autocomplete="off" spellcheck="false" maxlength="96" aria-describedby="hybridHelp" placeholder="N + 500 m°">
+  <button class="accent" type="submit">Set angle</button>
+ </form>
+ <div id="hybridHelp" class="note" role="status"></div>
+ <div id="offsetExamples" role="group" aria-label="Offset examples">
+  <button data-example="+ 500 m°">↷ +500 m°</button>
+  <button data-example="- 250 m°">↶ −250 m°</button>
+  <button data-example="N − 021° · 319 m° · 621 µ° · 503 n°">N − 021° …</button>
+  <button data-example="+ 0" id="zero">On axis</button>
+ </div>
 </div>
 </section>
 <div class="instrument panel">
@@ -247,9 +265,9 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 </section>
 <details open>
 <summary>How to read degree blocks</summary>
-<p>Start at <strong>North</strong>. Turn slightly clockwise and the dial reads <strong>North toward East</strong>. At <code>090° · 500 m°</code> (90.5°), the needle is just east of North.</p>
+<p><code>N − 021° · 319 m° · 621 µ° · 503 n°</code> means a counterclockwise turn from North. The minus applies to every block together. The resulting angle is <code>68.680378497°</code>.</p>
 <p>Here ° means degree, m° millidegree, µ° microdegree and n° nanodegree. These are the notation conventions of this lab. Each block holds three digits. A thousand units carry into one unit on the left.</p>
-<p>On this dial West is 0° or 360°, North is 90°, East is 180° and South is 270°. The dashed line marks the nearest cardinal point. Halfway between two points, their initials combine, for example NE for Northeast.</p>
+<p>W = 0° or 360°, N = 90°, E = 180° and S = 270°. Select a letter to change the reference without moving the needle. Choose <strong>On axis</strong> to point directly there. The shortest offset is shown, with +180° for a half turn.</p>
 <p>The dial shows one turn. Decimal input accepts up to nine fractional digits. The degree field can hold multiple turns. The compact line omits zero blocks, and the calculator keeps every whole degree.</p>
 </details>
 </main>
@@ -310,7 +328,7 @@ const arc=(t,r)=>t>=FULL
  ? 'M'+(-r)+' 0A'+r+' '+r+' 0 1 1 '+r+' 0A'+r+' '+r+' 0 1 1 '+(-r)+' 0'
  : 'M'+(-r)+' 0A'+r+' '+r+' 0 '+(t>Math.PI?1:0)+' 1 '+xy(t,r);
 const axes=['West','North','East','South'];
-const midway=['Northwest','Northeast','Southeast','Southwest'];
+const letter=h=>axes[h/90][0];
 function scale(){
  let s='';
  for(let i=0;i<360;i++){
@@ -326,43 +344,92 @@ function scale(){
  const end=references.push(fromN(END))-1;
  $('ticks').innerHTML=s+'<text class="math" data-key="'+end+'" x="-231" y="22">360°</text>';
 }
-// Classify with integer comparisons, even a single nanodegree from a boundary.
-function compass(a){
- const quarter=90n*N,angle=a.n%END;
- const index=Number(angle/quarter),rem=angle%quarter;
- const next=(index+1)%4,reverse=rem>quarter/2n;
- const base=reverse?next:index,other=reverse?index:next;
- const delta=reverse?rem-quarter:rem;
- const name=rem===0n?axes[index]:rem===quarter/2n?midway[index]:axes[base]+' toward '+axes[other];
- return {name,base,delta,angle};
+const headings=[90,180,270,0];
+let heading=90,displayExpression='';
+function offset(a,h){
+ let n=(a.n-BigInt(h)*N)%END;
+ if(n>END/2n)n-=END;
+ if(n<=-END/2n)n+=END;
+ const sign=n<0n?'−':'+',mag=n<0n?-n:n;
+ const value=compact(mag);
+ return {term:value,sign,neutral:!n,theta:Number(n)/Number(END)*FULL,
+  text:letter(h)+(n?' '+sign+' '+value:'')};
 }
-function compassView(a){
- const {name,base,delta,angle}=compass(a);
- $('headingLine').textContent=name;
+// The sign applies to the whole ordered sequence of blocks.
+function blockOffset(s){
+ s=s.replaceAll('μ','µ').replaceAll('u°','µ°');
+ if(/^[\d.]+\s*°?$/.test(s))return parse(s);
+ let n=0n,prev=-1;
+ for(const chunk of s.split('·')){
+  const m=chunk.trim().match(/^(\d{1,3})\s*([mµn]?°)$/);
+  if(!m||units.indexOf(m[2])<=prev)throw Error('Use 000–999 blocks in order, e.g. 012 m° · 345 µ°.');
+  prev=units.indexOf(m[2]);n+=BigInt(m[1])*1000n**BigInt(3-prev);
+ }
+ return n;
+}
+function hybridInput(raw,h){
+ const s=raw.trim().replaceAll('−','-').replace(/[←↶]/g,'-').replace(/[→↷]/g,'+');
+ const m=s.match(/^([NESWO]|\d{1,3}\s*°)\s*(?:([+-])\s*(.+))?$/i);
+ if(m){
+  const key=m[1].toUpperCase();
+  h=key.endsWith('°')?parseInt(key,10):({N:90,E:180,S:270,W:0,O:0})[key];
+  if(h===360)h=0;
+  if(!headings.includes(h))throw Error('Choose N, E, S or W as the reference.');
+ }
+ const rest=m?m[3]||'0':s.replace(/^[+-]\s*/,'');
+ const sign=(m?m[2]:s[0])==='-'?-1n:1n;
+ return {h,a:fromN(wrap(BigInt(h)*N+sign*blockOffset(rest)))};
+}
+const help='Try N + 500 m° or −012 m° · 345 µ°. You can also use ← and →.';
+function hybridView(a){
+ const o=offset(a,heading);
+ const line=$('headingLine');
+ line.innerHTML='<b>'+letter(heading)+'</b>'+(o.neutral?'':' <i>'+o.sign+'</i> '+o.term.split(' · ').map(t=>'<span>'+t+'</span>').join(' · '));
+ line.classList.toggle('long',o.text.length>17);
  $('bearing').textContent=a.deg+'°';
- $('direction').textContent=!delta?'On the cardinal axis':delta===45n*N?'Halfway between cardinal points':delta>0n?'↷ Clockwise from '+axes[base]:'↶ Counterclockwise from '+axes[base];
- $('offsetBlocks').textContent=compact(a.n);
- for(const b of $('headings').children)b.setAttribute('aria-pressed',String(BigInt(b.value)*N===angle));
- const start=base*FULL/4,turn=Number(delta)/Number(END)*FULL;
- const color=delta<0n?'#8ebeff':'#69f2ca';
+ $('direction').textContent=o.neutral?'On the reference axis':o.sign==='+'?'↷ Right · clockwise':'↶ Left · counterclockwise';
+ $('offsetBlocks').textContent='Result  '+compact(a.n);
+ for(const b of $('headings').children)b.setAttribute('aria-pressed',String(Number(b.value)===heading));
+ displayExpression=o.text;
+ $('expression').value=displayExpression;
+ $('hybridHelp').textContent=help;
+ $('hybridHelp').classList.remove('error');
+ $('expression').removeAttribute('aria-invalid');
+ // A dashed amber radius marks the reference. The shorter arc follows the sign.
+ const start=heading*Math.PI/180,delta=o.theta;
+ const color=delta<0?'#8ebeff':'#69f2ca';
+ $('axisLetter').textContent=letter(heading);
  $('headingAxis').setAttribute('d','M0 0L'+xy(start,179));
  const [hx,hy]=xy(start-.14,103);
- $('axisLetter').textContent=axes[base][0];
  $('axisLetter').setAttribute('x',hx);$('axisLetter').setAttribute('y',hy);
  const path=$('offsetArc');
  path.setAttribute('stroke',color);
- path.setAttribute('d',delta?'M'+xy(start,94)+'A94 94 0 0 '+(delta<0n?0:1)+' '+xy(start+turn,94):'');
- path.setAttribute('marker-end',Math.abs(turn)>.13?'url(#'+(delta<0n?'ccw':'cw')+')':'none');
+ path.setAttribute('d',delta?'M'+xy(start,94)+'A94 94 0 0 '+(delta<0?0:1)+' '+xy(start+delta,94):'');
+ path.setAttribute('marker-end',Math.abs(delta)>.13?'url(#'+(delta<0?'ccw':'cw')+')':'none');
  $('direction').style.color=color;
 }
-for(const d of [90,180,270,0,135,225,315,45]){
- const b=document.createElement('button'),a=fromN(BigInt(d)*N);
- b.value=d;b.title=compass(a).name;
- b.textContent=d%90?['NW','NE','SE','SW'][Math.floor(d/90)]:b.title;
- b.setAttribute('aria-label',b.title);
- b.onclick=()=>render(a);
+function applyHybrid(text){
+ try{
+  const {h,a}=hybridInput(text,heading);
+  heading=h;render(a);
+ }catch(e){
+  $('hybridHelp').textContent=e.message;
+  $('hybridHelp').classList.add('error');
+  $('expression').setAttribute('aria-invalid','true');
+ }
+}
+for(const h of headings){
+ const b=document.createElement('button');b.value=h;b.textContent=letter(h);b.title=axes[h/90];
+ b.onclick=()=>{heading=h;hybridView(current);$('fallback').hidden=true};
  $('headings').append(b);
 }
+$('hybridForm').onsubmit=e=>{
+ e.preventDefault();
+ // Keep the full turn count when resubmitting the displayed direction.
+ if($('expression').value===displayExpression){render(current);return}
+ applyHybrid($('expression').value);
+};
+for(const b of $('offsetExamples').children)b.onclick=()=>applyHybrid(b.dataset.example);
 function draw(t){
  const [x,y]=xy(t,160);
  const line=(id,path)=>$(id).setAttribute('d',path);
@@ -383,7 +450,7 @@ function draw(t){
 }
 const presets=[0,30,45,60,90,120,180,270,360];
 const tips=['Each step to the right divides a degree block by 1 000.','Use a decimal point, e.g. 89.987655.'];
-let current=fromN(90500000000n),mode=0;
+let current=fromN(68680378497n),mode=0;
 function fields(){
  Array.from($('modes').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));
  if(!mode)makeBlocks($('fields'),'Angle');
@@ -417,7 +484,7 @@ function render(a,manual=false){
   const unit=1000n**BigInt(2-i);
   return '<div><span>'+u+(a.n%unit?' <b>≈</b>':'')+'</span><output>'+group((a.n+unit/2n)/unit)+'</output></div>';
  }).join('');
- draw(a.pos);compassView(a);
+ draw(a.pos);hybridView(a);
  for(const b of $('presets').children)b.setAttribute('aria-pressed',String(b.dataset.deg===a.deg));
  $('fallback').hidden=true;
  if(!manual)sync();
@@ -533,7 +600,7 @@ $('use').onclick=()=>{
 // One plain-text record, with a manual fallback for file:// or denied clipboard access.
 function measurementLine(){
  const a=current;
- return 'Clockwise from West (North = 90°) | Direction '+compass(a).name+' | Angle '+compact(a.n)+' = '+a.deg+'°';
+ return 'Clockwise from West (North = 90°) | Direction '+offset(a,heading).text+' | Angle '+compact(a.n)+' = '+a.deg+'°';
 }
 let reset;
 $('copy').onclick=async()=>{
