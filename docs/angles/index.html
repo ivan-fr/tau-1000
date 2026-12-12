@@ -104,7 +104,7 @@ footer{border-top:1px solid var(--edge);padding:22px 0;flex-wrap:wrap}
 <a class="links" href="../">← Back to the lab</a>
 </header>
 <main>
-<div class="intro row"><div><h1>Orbital angles</h1><p>Drag the orange point. Read thousandths (mτ) and millionths (µτ) of a turn.</p></div><div class="identity">001 τ = 2π rad = 360°</div></div>
+<div class="intro row"><div><h1>Orbital angles</h1><p>Drag the orange point. Read thousandths (mτ) and millionths (µτ) of a turn.</p></div><div class="identity">1 turn = 2π rad = 360°</div></div>
 <div class="instrument">
 <section class="dial">
 <div class="row"><h2><span>01</span> Orbit · <b>mτ</b></h2><div id="status">Manual</div></div>
@@ -131,7 +131,7 @@ footer{border-top:1px solid var(--edge);padding:22px 0;flex-wrap:wrap}
 <div class="row"><button id="play" aria-pressed="false">▶ Play</button><span class="hint">Simulation</span><select id="speed" aria-label="Simulated time per orbit"><option value="60">60 s / turn</option><option value="20" selected>20 s / turn</option><option value="5">5 s / turn</option></select></div>
 </section>
 <section class="console">
-<div><div class="row"><h2><span>02</span> Measurement</h2><button id="copy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M4 13H2V2h10v2"/></svg><span>Copy measure</span></button></div>
+<div><div class="row"><h2><span>02</span> Angle <b>θ</b></h2><button id="copy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M4 13H2V2h10v2"/></svg><span>Copy measure</span></button></div>
 <div id="value"></div><div id="fraction"></div></div>
 <div class="values"><div><div class="label">π form</div><b id="exact"></b></div><div><div class="label">Radians</div><b id="rads"></b></div><div><div class="label">Degrees</div><b id="degs"></b></div></div>
 <div><div class="row"><h2>Reference angles</h2><button id="random"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h3c4 0 6 10 10 10h3m-3-3 3 3-3 3M2 15h3c4 0 6-10 10-10h3m-3-3 3 3-3 3"/></svg>Random</button></div>
@@ -144,13 +144,13 @@ footer{border-top:1px solid var(--edge);padding:22px 0;flex-wrap:wrap}
 </form>
 <input id="fallback" hidden readonly aria-label="Copy this measurement manually">
 </section></div>
-<section class="reference"><h2>One orbit · three scales</h2>
+<section class="reference"><h2>One turn · three scales</h2>
 <table><thead><tr><th>Unit</th><th>Turns</th><th>Radians</th><th>Degrees</th></tr></thead>
 <tbody><tr><td>001 τ</td><td>1</td><td>2π</td><td>360°</td></tr>
 <tr><td>001 mτ</td><td>1/1 000</td><td>2π/1 000</td><td>0.36°</td></tr>
 <tr><td>001 µτ</td><td>1/1 000 000</td><td>2π/1 000 000</td><td>0.00036°</td></tr></tbody></table>
-<p>In this lab, τ labels one full turn. Its measure in radians is the circle constant τ = 2π. We use mτ and µτ for angles, and mTau and µTau for durations.</p>
-<p>One turn corresponds to one tropical year (about 365.2422 days) in a uniform model. The dial shows mean orbital phase. Earth’s actual angular speed varies along its orbit.</p>
+<p>Tau is the name of the Greek letter τ. The quantity tells you what is measured. For an angle θ, 250 mτ means a quarter turn (90°). For elapsed time t, 250 mTau means a quarter of the reference year.</p>
+<p>For a uniform orbit with period T (one tropical year, about 365.2422 days), θ = 2π(t/T) rad. The fraction t/T connects elapsed time to angular position. Earth’s actual angular speed varies along its orbit.</p>
 <p>Each step divides the previous unit by 1 000. The dial rounds to the nearest µτ, with ties rounded up. For example, π/6 gives ≈ 083 mτ · 333 µτ, while π/3 gives ≈ 166 mτ · 667 µτ. Maximum rounding error is 0.00018°.</p>
 </section>
 </main>
@@ -306,7 +306,7 @@ $('edit').onsubmit=e=>{
 };
 function measurementLine(){
  const a=angle;
- return 'θ '+(a.rounded?'≈ ':'= ')+blockText()+' | θ = '+a.turn+' × 2π rad'+(a.raw?'':' = '+a.pi+' rad')+(a.raw?' = ':' ≈ ')+a.rad+' rad | '+(a.raw?'≈ ':'')+a.deg+'°';
+ return 'Angle θ '+(a.rounded?'≈ ':'= ')+blockText()+' | θ = '+a.turn+' × 2π rad'+(a.raw?'':' = '+a.pi+' rad')+(a.raw?' = ':' ≈ ')+a.rad+' rad | '+(a.raw?'≈ ':'')+a.deg+'°';
 }
 let reset;
 $('copy').onclick=async()=>{

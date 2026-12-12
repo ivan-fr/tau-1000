@@ -71,7 +71,7 @@ window.addEventListener('load',()=>{
     convert(1,'pi/6');
     assert(el('#marker').textContent==='≈ 083 mτ · 333 µτ' && el('#exact').textContent==='π/6','exact pi');
     assert(el('.dial h2').innerText.includes('mτ'),'lowercase angular prefix');
-    assert(dial.defaultView.measurementLine().startsWith('θ ≈ 083 mτ · 333 µτ | θ = 1/12 × 2π rad = π/6 rad'),'angular export');
+    assert(dial.defaultView.measurementLine().startsWith('Angle θ ≈ 083 mτ · 333 µτ | θ = 1/12 × 2π rad = π/6 rad'),'angular export');
     convert(1,'3.14159');
     assert(el('#rads').textContent==='3.14159' && el('#slider').value==='500000','decimal radians');
     convert(1,'2*pi');
