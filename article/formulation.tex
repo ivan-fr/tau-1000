@@ -8,7 +8,9 @@ $((c_1,k_1),\ldots,(c_r,k_r))$ with $1\le c_i<B$, $c_i\in\Z$ and
 $k_1>\cdots>k_r$ in $\Z$. Its value is
 $\sigma\sum_{i=1}^{r} c_i B^{k_i}$. The empty list has positive sign
 and value zero. Write $a_k$ for the coefficient at index $k$, taking
-$a_k=0$ at every omitted position.
+$a_k=0$ at every omitted position. The decimal digits
+$(\lfloor c/100\rfloor,\lfloor c/10\rfloor\bmod10,c\bmod10)$
+give a fixed-width field. Its inverse maps $(h,t,u)$ to $100h+10t+u$.
 \end{definition}
 
 \begin{proposition}[Finite representation]

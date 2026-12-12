@@ -34,7 +34,7 @@ def terms(text):
 def normalize(raw):
     """Normalize signed columns. A negative final carry triggers sign reversal."""
     if not raw:
-        return '0E+0'
+        return '000E+0'
     lo, hi = min(raw), max(raw)
     for direction in (1, -1):
         q, digits = 0, []
@@ -51,11 +51,11 @@ def normalize(raw):
             if d:
                 digits.append((j,d))
         if not digits:
-            return '0E+0'
+            return '000E+0'
         if digits[0][0] < -LIMIT or digits[-1][0] > LIMIT:
             raise ValueError("result outside supported span")
         return ('-' if direction < 0 else '')+' '.join(
-            f'{d}E{3*j:+d}' for j,d in reversed(digits))
+            f'{d:03d}E{3*j:+d}' for j,d in reversed(digits))
     raise ArithmeticError
 
 

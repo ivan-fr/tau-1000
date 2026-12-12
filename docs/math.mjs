@@ -6,14 +6,14 @@ export const exponent = k => 'E'+(k>=0?'+':'')+(3*k);
 export function parse(text) {
   const s=text.trim();
   if (s.length>180) throw Error('range');
-  if (s==='0E+0') return 0n;
+  if (s==='000E+0') return 0n;
   const sign=s.startsWith('-') ? -1n : 1n;
   const body=sign===-1n?s.slice(1):s;
   if (body.includes('E') && body.includes(' ')) {
     let n=0n, prev=7;
     for (const token of body.split(' ')) {
-      const match=/^([1-9][0-9]{0,2})E(\+0|[+-][1-9][0-9]?)$/.exec(token);
-      if(!match) throw Error('syntax');
+      const match=/^([0-9]{3})E(\+0|[+-][1-9][0-9]?)$/.exec(token);
+      if(!match || match[1]==='000') throw Error('syntax');
       const k=Number(match[2])/3;
       if(!Number.isInteger(k)||k>=prev||k< -6) throw Error('syntax');
       prev=k;
@@ -45,8 +45,9 @@ export function parts(n) {
   }
   return list;
 }
+export const triplet = c => String(c).padStart(3,'0');
 export function indexed(n){
-  return n===0n?'0E+0':(n<0n?'-':'')+parts(n).map(({k,c})=>c+exponent(k)).join(' ');
+  return n===0n?'000E+0':(n<0n?'-':'')+parts(n).map(({k,c})=>triplet(c)+exponent(k)).join(' ');
 }
 export function compact(n){
   if(!n) return '0E+0';

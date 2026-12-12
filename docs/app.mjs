@@ -1,4 +1,4 @@
-import {U,LIMIT,TAU,abs,weight,exponent,parts,parse,decimal,indexed,compact,check,nearest} from './math.mjs';
+import {U,LIMIT,TAU,abs,weight,triplet,exponent,parts,parse,decimal,indexed,compact,check,nearest} from './math.mjs';
 const $=id=>document.getElementById(id);
 const paths={
   explore:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
@@ -28,12 +28,12 @@ const superscript=k=>String(3*k).split('').map(d=>d==='-'?'⁻':'⁰¹²³⁴⁵
 const random=n=>Math.floor(Math.random()*n);
 
 const examples=()=>({
-  explore:['45280912','12.008405','0.00045','2400000000000'],
+  explore:['45280912','12.008405','0.00045','2400000000000','8','12'],
   time:['60','6000','86400','90000'],
   btc:['0.00000001','0.01234567','1','0.000000001']
 }[mode]);
 const descriptions=()=>({
-  explore:[t('Explorateur','Explorer'),t('Joue avec les nombres','Play with numbers'),t('Décompose un nombre en blocs de 1 à 999. Modifie-les pour voir ce qui change.','Split a number into blocks from 1 to 999. Edit them to see what changes.')],
+  explore:[t('Explorateur','Explorer'),t('Joue avec les nombres','Play with numbers'),t('Chaque bloc a trois chiffres. Essaie 8 ou 12 pour voir 008 ou 012.','Every block has three digits. Try 8 or 12 to see 008 or 012.')],
   time:[t('Temps','Time'),t('Le temps en Tau','Time in Tau'),t('Une année de référence, découpée en mille, un million ou un milliard de parts.','Divide one reference year into a thousand, a million or a billion parts.')],
   btc:['Bitcoin',t('Du bitcoin au satoshi','Bitcoin to satoshis'),t('Explore les fractions de bitcoin et repère la limite du satoshi entier.','Explore bitcoin fractions and find the smallest whole satoshi.')],
   quiz:[t('Défis','Challenges'),t('À toi de jouer','Your turn'),t('Cinq défis pour reconnaître les blocs, les retenues et les exposants.','Five challenges on reading blocks, carrying digits and reading exponents.')]
@@ -54,7 +54,7 @@ function render(){
   $('paper').textContent=t('Lire le préprint','Read the paper')+' ↗';
   $('extra').innerHTML='<details class="tutorial"><summary>'+t('Comment lire les blocs ?','How do I read blocks?')+'</summary><p>'+
     t('Chaque bloc vaut son entier multiplié par la puissance de dix indiquée. Additionne les blocs. Les positions vides valent zéro. Un signe moins initial s’applique à la somme entière.','Multiply each block by its power of ten and add the results. Empty positions count as zero. A leading minus applies to the whole sum.')+'</p><p>'+
-    t('Exemple : 12E+0 8E-3 405E-6 donne 12 + 0,008 + 0,000405 = 12,008405. La forme compacte garde le premier exposant et utilise un point.','Example: 12E+0 8E-3 405E-6 means 12 + 0.008 + 0.000405 = 12.008405. The compact form keeps the first exponent and uses a point.')+'</p><p>'+
+    t('Exemple : 012E+0 008E-3 405E-6 donne 12 + 0,008 + 0,000405 = 12,008405. La forme compacte garde le premier exposant et utilise un point.','Example: 012E+0 008E-3 405E-6 means 12 + 0.008 + 0.000405 = 12.008405. The compact form keeps the first exponent and uses a point.')+'</p><p>'+
     t('Essaie 999 puis appuie sur +. Mille unités forment un millier. Le laboratoire couvre les indices −6 à +6. Sépare les milliers par une espace. La virgule et le point indiquent les décimales.','Try 999 and press +. A thousand units make one thousand. The lab covers indices −6 through +6. Group thousands with spaces. Both a comma and a point mark decimals.')+'</p></details><a class="playlink" href="#'+(mode==='quiz'?'explore':'quiz')+'">'+icon(mode==='quiz'?'explore':'quiz')+(mode==='quiz'?t('Retour au labo','Back to the lab'):t('Relever un défi','Try a challenge'))+icon('next')+'</a>';
   if(mode==='quiz'){if(!game)start();else quiz();return}
   const label=mode==='time'?t('Durée en secondes','Duration in seconds'):mode==='btc'?t('Montant en BTC','Amount in BTC'):t('Ton nombre','Your number');
@@ -91,7 +91,7 @@ function read(){
   }catch(e){
     $('amount').setAttribute('aria-invalid','true');
     $('body').innerHTML='<p class="error" role="alert" id="hint"></p>';
-    $('hint').textContent=e.message==='range'?t('Utilise moins de 10²¹ en valeur absolue et au plus 18 décimales.','Use a magnitude below 10²¹ with up to 18 fractional digits.'):e.message==='negative'?t('Entre une valeur positive ou nulle.','Enter a nonnegative amount.'):t('Essaie 12,008405 ou 12E+0 8E-3 405E-6. Point et virgule indiquent les décimales.','Try 12.008405 or 12E+0 8E-3 405E-6. A point or comma marks decimals.');
+    $('hint').textContent=e.message==='range'?t('Utilise moins de 10²¹ en valeur absolue et au plus 18 décimales.','Use a magnitude below 10²¹ with up to 18 fractional digits.'):e.message==='negative'?t('Entre une valeur positive ou nulle.','Enter a nonnegative amount.'):t('Essaie 12,008405 ou 012E+0 008E-3 405E-6. Point et virgule indiquent les décimales.','Try 12.008405 or 012E+0 008E-3 405E-6. A point or comma marks decimals.');
     $('results').hidden=true;
   }
 }
@@ -123,7 +123,7 @@ function update(n,replace=true){
   const markup=arr.map(({k,c},i)=>{
     const name=unitText()?(k===0?'':tags[6-k])+unitText():names()[6-k];
     const btn=d=>edit?'<button class="stepper" data-step="'+d+'" aria-label="'+(d<0?t('Diminuer','Decrease'):t('Augmenter','Increase'))+' '+name+'" '+(abs(x)+BigInt(d)*weight(k)>=LIMIT||(!c&&d<0)?'disabled':'')+'>'+(d<0?'−':'+')+'</button>':'';
-    return '<div class="block" data-index="'+k+'" style="--tint:'+colors[i%colors.length]+'"><div class="blockname"><b>'+exponent(k)+'</b>'+name+'</div><div class="number">'+btn(-1)+'<input inputmode="numeric" aria-label="'+name+'" value="'+c+'" '+(edit?'':'readonly style="margin:auto"')+'>'+btn(1)+'</div><div class="expr">'+c+' × 10'+superscript(k)+'</div></div>';
+    return '<div class="block" data-index="'+k+'" style="--tint:'+colors[i%colors.length]+'"><div class="blockname"><b>'+exponent(k)+'</b>'+name+'</div><div class="number">'+btn(-1)+'<input inputmode="numeric" aria-label="'+name+'" maxlength="3" value="'+triplet(c)+'" '+(edit?'':'readonly style="margin:auto"')+'>'+btn(1)+'</div><div class="expr">'+triplet(c)+' × 10'+superscript(k)+'</div></div>';
   }).join('');
   $('body').innerHTML='<div class="divider">'+icon('arrow')+(x<0n?'<b>− ('+t('somme des blocs','sum of blocks')+')</b>':'')+'</div><div class="blocks" style="--cols:'+Math.min(3,arr.length)+'">'+markup+'</div><div class="note" id="hint">'+icon('info')+tip+'</div>';
   if(edit)document.querySelectorAll('.block').forEach(el=>{
@@ -142,7 +142,9 @@ function update(n,replace=true){
     };
     field.onblur=()=>{
       if(!field.validity.valid){field.value=field.defaultValue;field.setCustomValidity('');return}
-      if(field.value!==field.defaultValue)change(Number(field.value)-Number(field.defaultValue));
+      const delta=Number(field.value)-Number(field.defaultValue);
+      if(delta)change(delta);
+      else field.value=field.defaultValue;
     };
   });
   const suffix=unitText()?' ('+unitText()+')':'';

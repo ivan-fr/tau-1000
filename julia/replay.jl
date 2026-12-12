@@ -7,7 +7,7 @@ const SCALE = B^6
 const W = [Int(powermod(k < 0 ? invmod(1000,1003) : 1000, abs(k), 1003)) for k=-6:6]
 
 function encode(n::BigInt)
-    n == 0 && return ("0E+0", "0E+0", 0)
+    n == 0 && return ("000E+0", "0E+0", 0)
     sign = n < 0 ? "-" : ""
     v = abs(n)
     blocks = String[]
@@ -16,7 +16,7 @@ function encode(n::BigInt)
         c, v = divrem(v, B^(6+k))
         @assert 0 <= c < B
         if c > 0
-            push!(blocks, string(c,"E", k>=0 ? "+" : "",3*k))
+            push!(blocks, string(lpad(string(c),3,'0'),"E", k>=0 ? "+" : "",3*k))
             check = mod(check + Int(c)*W[k+7], 1003)
         end
     end
@@ -44,13 +44,16 @@ function covers(m, span)
 end
 
 function replay()
+    @test encode(8*SCALE)[1] == "008E+0"
+    @test encode(-12*SCALE)[1] == "-012E+0"
+    @test encode(big(0))[1] == "000E+0"
     @test W[7] == 1
     @test W[6] == 334
     @test !covers(1001,12)
     @test covers(1003,12)
     @test !covers(1003,16)
     @test !covers(1009,84)
-    @test encode(big(12008405)*10^12) == ("12E+0 8E-3 405E-6","12.008405E+0",723)
+    @test encode(big(12008405)*10^12) == ("012E+0 008E-3 405E-6","12.008405E+0",723)
     @test_throws AssertionError encode(B^13)
     println("indexed,engineering,check")
     for k=-6:6, c=1:999

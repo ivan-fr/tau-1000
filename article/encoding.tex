@@ -5,37 +5,39 @@ brackets optional material, and \code{space} exactly one ASCII space.
 \begin{verbatim}
 digit   = "0" | nz ;
 nz      = "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
-coeff   = nz, [digit], [digit] ;
+head    = nz, [digit], [digit] ;
+coeff   = digit, digit, digit ;
 exp     = "+0" | ("+" | "-"), nz, {digit} ;
 block   = coeff, "E", exp ;
 space   = " " ;
-indexed = "0E+0" | ["-"], block, {space, block} ;
-compact = "0E+0" | ["-"], coeff, [".", {digit}, nz], "E", exp ;
+indexed = "000E+0" | ["-"], block, {space, block} ;
+compact = "0E+0" | ["-"], head, [".", {digit}, nz], "E", exp ;
 \end{verbatim}
 All exponents must be multiples of three. Indexed exponents strictly
-decrease. A prefixed minus applies to the whole record. Neither a signed
-zero nor an unsigned exponent is accepted. A token contains the exponent
-$3k$, not the index $k$. The formats overlap on single integer blocks.
+decrease. Each written block has exactly three digits, even the first.
+Pad on the left, so 8 becomes \code{008} and 12 becomes \code{012}.
+Exclude \code{000} except for zero itself, \code{000E+0}. A leading minus
+applies to the whole record. Signed zero is excluded.
 
-To obtain the compact form, retain the leading coefficient and exponent,
+For nonzero values, strip leading zeros from the first block, keep its exponent,
 pad every lower coefficient to three digits including omitted positions,
 append these groups after a point, then remove trailing fractional zeros
 and any empty point. Conversely, split fractional digits into triples,
-padding the last to the right, and suppress zero groups. These inverse
+pad the last to the right and the integer part to the left, then omit zero groups. These inverse
 rules establish lossless conversion of values. Original precision such as
 the last zero of \code{0.042750} must be recorded separately.
 
 \begin{center}\small
 \begin{tabular}{lll}\toprule
 Decimal input & Indexed & Compact\\\midrule
-\code{45280912}&\code{45E+6 280E+3 912E+0}&\code{45.280912E+6}\\
-\code{0.042750}&\code{42E-3 750E-6}&\code{42.75E-3}\\
-\code{12.008405}&\code{12E+0 8E-3 405E-6}&\code{12.008405E+0}\\
+\code{45280912}&\code{045E+6 280E+3 912E+0}&\code{45.280912E+6}\\
+\code{0.042750}&\code{042E-3 750E-6}&\code{42.75E-3}\\
+\code{12.008405}&\code{012E+0 008E-3 405E-6}&\code{12.008405E+0}\\
 \code{0.000000315}&\code{315E-9}&\code{315E-9}\\
-\code{-1000.000001}&\code{-1E+3 1E-6}&\code{-1.000000001E+3}\\
+\code{-1000.000001}&\code{-001E+3 001E-6}&\code{-1.000000001E+3}\\
 \bottomrule\end{tabular}
 \end{center}
-For human display one may write $45\,\mathrm{M}\mid280\,\mathrm{k}\mid
+For human display one may write $045\,\mathrm{M}\mid280\,\mathrm{k}\mid
 912\,\mathrm{U}$ with a separate unit field. The bar separates additive
 blocks. The local tag U means $10^0$. These tags are not stand-alone
 SI units. Lowercase k avoids confusion with kelvin.
@@ -55,7 +57,7 @@ by convolution. Division requires the reduced-denominator test of Section 2.
 \begin{example}
 $999.999+0.001=1000$ propagates two carries. Subtracting $0.001$
 from one unit gives 999 thousandths by borrowing one unit.
-Multiplying two blocks $750B^{-1}$ and $4B^0$ gives the raw column
+Multiplying two blocks $750B^{-1}$ and $004B^0$ gives the raw column
 $3000B^{-1}$, normalized to three units. Multiplication by $B^r$ simply
 adds $r$ to every index.
 \end{example}

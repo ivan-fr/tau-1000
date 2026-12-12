@@ -19,8 +19,8 @@ class Tests(unittest.TestCase):
             self.assertEqual(read_compact(engineering(a)),a)
             for op,x in [('+',a+b),('-',a-b),('*',a*b)]:
                 self.assertEqual(columns(encode(a),op,encode(b)),encode(x))
-        self.assertEqual(columns('1E+300','-','1E+0').count('999E'),100)
-        self.assertEqual(columns('1E-3','-','1E-3'),'0E+0')
+        self.assertEqual(columns('001E+300','-','001E+0').count('999E'),100)
+        self.assertEqual(columns('001E-3','-','001E-3'),'000E+0')
 
     def test_all_differences(self):
         for m,width in ((1003,12),(1009,16),(1009,83)):
@@ -31,17 +31,17 @@ class Tests(unittest.TestCase):
                 self.assertNotEqual(delta*weight%1003,0)
         for i in range(-6,7):
             self.assertEqual(len({d*pow(1000,i,1003)%1003 for d in range(1000)}),1000)
-        self.assertEqual(residue('1E+6',1001),residue('1E+0',1001))
+        self.assertEqual(residue('001E+6',1001),residue('001E+0',1001))
         self.assertFalse(detects(1003,16))
         self.assertFalse(detects(1009,84))
-        self.assertEqual(residue('59E+48',1003,0,16),residue('59E+0',1003,0,16))
+        self.assertEqual(residue('059E+48',1003,0,16),residue('059E+0',1003,0,16))
 
     def test_case_studies(self):
         self.assertEqual(TAU,F(788923152,25))
-        self.assertEqual(encode(49307697/TAU),'1E+0 562E-3 500E-6')
+        self.assertEqual(encode(49307697/TAU),'001E+0 562E-3 500E-6')
         self.assertRaises(ValueError,encode,6000/TAU)
         self.assertEqual(settle(F('0.01234567')),1234567)
-        self.assertEqual(columns('104E+3 280E+0 750E-3','*','12E-3 345E-6 670E-9'),
+        self.assertEqual(columns('104E+3 280E+0 750E-3','*','012E-3 345E-6 670E-9'),
                          encode(F('1287.4157268525')))
         self.assertEqual(quantize(F('1287.4157268525'),F('0.01'))[0],128742)
         for n in range(100000):

@@ -3,3 +3,5 @@
 'Tau1000.detects1003' depends on axioms: [propext, Quot.sound]
 'Tau1000.lower_bound' depends on axioms: [propext, Quot.sound]
 'Tau1000.optimal1003' depends on axioms: [propext, Quot.sound]
+'Tau1000.pack_unpack' depends on axioms: [propext, Quot.sound]
+'Tau1000.unpack_pack' depends on axioms: [propext, Quot.sound]

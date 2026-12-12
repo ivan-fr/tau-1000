@@ -1,6 +1,6 @@
 \section{Cognitive ergonomics and limitations}
 Consider \code{0.00045} and \code{0.0045}. The first becomes
-\code{450E-6} and the second \code{4E-3 500E-6}. The change is visible
+\code{450E-6} and the second \code{004E-3 500E-6}. The change is visible
 in the exponents and the number of blocks. A reader must still distinguish
 signs and letter case. Indexed text can be longer than a decimal, and an
 omitted block can remain syntactically valid. A zero omitted from a measured
@@ -20,7 +20,9 @@ and analyze language interactions. Evaluate the check field in a separate
 condition. No participants or behavioral measurements are reported here.
 
 \textbf{Reproducibility.}
-The companion implementation uses Python integers and rational numbers.
+The \href{https://github.com/ivan-fr/tau-1000}{Tau-1000 repository} provides Lean proofs, Julia checks and a Python
+reference implementation. The \href{https://ivan-fr.github.io/tau-1000/}{interactive site} illustrates the notation.
+The Python implementation uses integers and rational numbers.
 It checks both form conversions, direct column operations against a rational
 oracle, the window test over $78\cdot999$ exchange differences and the
 unit-grid examples. The implementation limits $|k|$ to 4096. This is a

@@ -1,4 +1,4 @@
-"""Profil B1000 v1. Python 3.10+, arithmétique rationnelle, sans dépendance."""
+"""Profil B1000 v2. Python 3.10+, arithmétique rationnelle, sans dépendance."""
 from fractions import Fraction as F
 import re
 
@@ -7,7 +7,7 @@ TAU = F("365.2422") * 86400
 SAT = F(1, 10**8)
 MSAT = SAT / 1000
 LIMIT = 4096  # bornes locales de ressources, pas des limites du modèle
-TOKEN = re.compile(r"([1-9][0-9]{0,2})E(\+0|[+-][1-9][0-9]{0,4})")
+TOKEN = re.compile(r"([0-9]{3})E(\+0|[+-][1-9][0-9]{0,4})")
 
 
 def rational(x):
@@ -49,19 +49,19 @@ def split(x):
 
 def encode(x):
     sign, digits = split(x)
-    return sign + (" ".join(f"{c}E{3*k:+d}" for c, k in digits) or "0E+0")
+    return sign + (" ".join(f"{c:03d}E{3*k:+d}" for c, k in digits) or "000E+0")
 
 
 def decode(s):
     if len(s) > 12*(2*LIMIT+1):
         raise ValueError("entrée trop longue")
-    if s == "0E+0":
+    if s == "000E+0":
         return F(0)
     neg = s.startswith("-")
     last, value = LIMIT+1, F(0)
     for word in s[int(neg):].split(" "):
         m = TOKEN.fullmatch(word)
-        if not m:
+        if not m or m[1] == "000":
             raise ValueError("bloc invalide")
         k, rest = divmod(int(m[2]), 3)
         if rest or k >= last:

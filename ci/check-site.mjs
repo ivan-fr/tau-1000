@@ -6,6 +6,7 @@ const records=execFileSync('python3',['-B','implementation/replay.py'],{encoding
 assert.equal(records.length,12999);
 for (const row of records){
   const [a,b,r]=row.split(',');
+  assert.match(a,/^-?[0-9]{3}E[+-]\d+( [0-9]{3}E[+-]\d+)*$/);
   const x=parse(a);
   assert.equal(parse(b),x);
   assert.equal(compact(x),b);
@@ -13,11 +14,11 @@ for (const row of records){
   assert.equal(check(x),Number(r));
   assert.equal(parse(decimal(x,true,true)),x);
 }
-for (const invalid of ['','1E-19','1E+21','2E+0 1E+0','2E-3 1E+0','3E+0 2E+1','1,2.3','<a>','NaN']){
+for (const invalid of ['','1E-19','1E+21','2E+0 1E+0','002E-3 001E+0','003E+0 002E+1','012E+0 000E-3','1,2.3','<a>','NaN']){
   assert.throws(()=>parse(invalid));
 }
 assert.equal(parse(decimal(LIMIT-1n)),LIMIT-1n);
-assert.equal(indexed(parse('999.999')+parse('0.001')),'1E+3');
+assert.equal(indexed(parse('999.999')+parse('0.001')),'001E+3');
 assert.equal(nearest(6000n*U,TAU/1000000n),190n);
 assert.equal(nearest(90000n*U,TAU/1000000n),2852n);
 assert.equal(nearest(5n,2n),2n);

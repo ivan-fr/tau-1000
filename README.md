@@ -16,24 +16,28 @@ The lab runs entirely in your browser and opens in English. A French version is 
 **Base 1000 = 10³** determines the block sizes. The optional checksum uses a separate modulus to detect copy errors.
 
 What if every nonzero group of three decimal digits carried its own scale?
-For example, `12E+0 8E-3 405E-6` denotes twelve units, eight thousandths
+For example, `012E+0 008E-3 405E-6` denotes twelve units, eight thousandths
 and 405 millionths. The compact rendering is `12.008405E+0`.
 
 | Exact input | Indexed | Engineering | Check modulo 1003 |
 |---|---|---|---:|
-| 45280912 | `45E+6 280E+3 912E+0` | `45.280912E+6` | 477 |
-| 0.042750 | `42E-3 750E-6` | `42.75E-3` | 738 |
-| 12.008405 | `12E+0 8E-3 405E-6` | `12.008405E+0` | 723 |
+| 12.008 | `012E+0 008E-3` | `12.008E+0` | 678 |
+| 45280912 | `045E+6 280E+3 912E+0` | `45.280912E+6` | 477 |
+| 0.042750 | `042E-3 750E-6` | `42.75E-3` | 738 |
+| 12.008405 | `012E+0 008E-3 405E-6` | `12.008405E+0` | 723 |
 | 0.000000315 | `315E-9` | `315E-9` | 657 |
 
-Each explicit digit is between 1 and 999. Exponents are strictly decreasing
+Every indexed block uses exactly three decimal digits, including the first.
+For instance 8 is `008E+0` and 12 is `012E+0`. Missing positions still mean zero.
+The compact engineering form omits leading zeros. Each nonzero block runs from 001 to 999. Exponents are strictly decreasing
 multiples of three. A leading minus applies to the whole record. Zero is
-`0E+0`. Keep the unit, measurement resolution and rounding policy separate.
+`000E+0`. Keep the unit, measurement resolution and rounding policy separate.
 
 ## What Lean 4 proves
 
 | Theorem | Scope |
 |---|---|
+| [`pack_unpack` and `unpack_pack`](lean/Tau1000/Triplet.lean) | The three decimal digits and the base-1000 coefficient determine one another exactly. |
 | [`canonical_unique`](lean/Tau1000/Canonical.lean) | Any two canonical signed records with the same rational value are equal. Indices range over all integers. |
 | [`decimal_unique`](lean/Tau1000/Existence.lean) | For every sign and all natural numbers n and p, exactly one record has value ±n × 10⁻ᵖ. This includes zero. |
 | [`detects1003`](lean/Tau1000/Residue.lean) | Every single substitution and every exchange of two unequal block values changes the check on indices −6 through +6. |
@@ -106,7 +110,7 @@ CI also tests the four modes in Chrome at a mobile viewport width.
 ## Applications and limits
 
 The proposed fixed Tau duration is 31,556,926.08 seconds by convention.
-A satoshi is `10E-9` BTC. Exact representation does not guarantee exact
+A satoshi is `010E-9` BTC. Exact representation does not guarantee exact
 conversion between units or admissibility on a settlement grid.
 The Python implementation caps absolute block indices at 4096.
 No behavioral study or claim of priority is included.

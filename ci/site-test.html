@@ -17,10 +17,15 @@ window.addEventListener('load',()=>{
     assert(doc().documentElement.lang==='en','default language');
     assert(find('#title').textContent==='Play with numbers.','explorer');
     assert(doc().documentElement.scrollWidth<=390,'mobile overflow');
+    for (const [source,expected] of [['8','008'],['12','012'],['0','000']]){
+      enter(find('#amount'),source);
+      assert(find('.block input').value===expected,'three-digit card');
+      assert(find('strong').textContent===expected+'E+0','three-digit output');
+    }
     enter(find('#amount'),'999');
     find('[data-step="1"]').click();
-    assert(find('strong').textContent==='1E+3','carry');
-    enter(find('#amount'),'12E+0 8E-3 405E-6');
+    assert(find('strong').textContent==='001E+3','carry');
+    enter(find('#amount'),'012E+0 008E-3 405E-6');
     assert(find('.check').textContent.includes('723'),'check');
     find('#lang').click();
     assert(doc().documentElement.lang==='fr','French');
@@ -34,7 +39,7 @@ window.addEventListener('load',()=>{
     go('time');
     assert(find('#results').textContent.includes('190E-6'),'time');
     find('[data-example="3"]').click();
-    assert(find('#results').textContent.includes('2E-3 852E-6'),'25 hours');
+    assert(find('#results').textContent.includes('002E-3 852E-6'),'25 hours');
     go('btc');
     assert(find('#results').textContent.includes('1 234 567 sat'),'satoshis');
     go('quiz');
