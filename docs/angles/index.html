@@ -171,7 +171,7 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 <a class="back" href="../">← Back to the lab</a>
 </header>
 <main>
-<div class="intro row"><div><h1>Degree lab</h1><p>North is 90°. Angles increase clockwise from West.</p></div><div class="formula">1° = 1 000 m°<br>1 m° = 1 000 µ°<br>1 µ° = 1 000 n°</div></div>
+<div class="intro row"><div><h1>Degree lab</h1><p>Degrees increase counterclockwise from East. Compass offsets turn right (+) or left (−).</p></div><div class="formula">1° = 1 000 m°<br>1 m° = 1 000 µ°<br>1 µ° = 1 000 n°</div></div>
 <section class="panel hybrid" aria-label="Hybrid notation">
 <div class="measure">
  <div class="row"><h2>Compass ± offset</h2><output id="bearing"></output></div>
@@ -197,7 +197,7 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 <div class="instrument panel">
 <section class="dial">
 <div class="row"><h2><span>01</span>Degree dial</h2><div class="key">Reference</div></div>
-<svg id="orbit" viewBox="-266 -260 532 520" role="img" aria-label="Unit circle, measured clockwise from West. North is 90 degrees. Use the slider below for keyboard input.">
+<svg id="orbit" viewBox="-266 -260 532 520" role="img" aria-label="Unit circle, measured counterclockwise from East. North is 90 degrees. Use the slider below for keyboard input.">
 <defs>
 <marker id="cw" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5 0 5Z" fill="#69f2ca"/></marker>
 <marker id="ccw" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5 0 5Z" fill="#8ebeff"/></marker>
@@ -225,7 +225,7 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 <div class="track"><input id="slider" type="range" min="0" max="360000000000" step="1" aria-label="Angle in nanodegrees"><div class="row"><span>0°</span><span id="position"></span><span>360°</span></div></div>
 <div class="fine"><select id="step" aria-label="Fine adjustment step"><option value="1000000000">1°</option><option value="1000000" selected>1 m°</option><option value="1000">1 µ°</option><option value="1">1 n°</option></select><button id="left">↶ Left −</button><button id="right">Right + ↷</button></div>
 <div class="note">Drag the point or tap a degree label. Use the buttons to move one step at a time.</div>
-<details class="trig"><summary>Coordinates on the circle</summary><div class="coords"><div><span>x = −cos θ</span><b id="coordX"></b></div><div><span>y = sin θ</span><b id="coordY"></b></div></div></details>
+<details class="trig"><summary>Coordinates on the circle</summary><div class="coords"><div><span>x = cos θ</span><b id="coordX"></b></div><div><span>y = sin θ</span><b id="coordY"></b></div></div></details>
 </section>
 <section class="console">
 <div><div class="row"><h2><span>02</span>Angle blocks</h2><button id="copy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M4 13H2V2h10v2"/></svg><span>Copy measure</span></button></div>
@@ -265,9 +265,9 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 </section>
 <details open>
 <summary>How to read degree blocks</summary>
-<p><code>N − 021° · 319 m° · 621 µ° · 503 n°</code> means a counterclockwise turn from North. The minus applies to every block together. The resulting angle is <code>68.680378497°</code>.</p>
+<p><code>N − 021° · 319 m° · 621 µ° · 503 n°</code> means a counterclockwise turn from North. The minus sign means left, so add all the blocks to 90° on the counterclockwise scale. The resulting angle is <code>111.319621503°</code>.</p>
 <p>Here ° means degree, m° millidegree, µ° microdegree and n° nanodegree. These are the notation conventions of this lab. Each block holds three digits. A thousand units carry into one unit on the left.</p>
-<p>W = 0° or 360°, N = 90°, E = 180° and S = 270°. Select a letter to change the reference without moving the needle. Choose <strong>On axis</strong> to point directly there. The shortest offset is shown, with +180° for a half turn.</p>
+<p>E = 0° or 360°, N = 90°, W = 180° and S = 270°. Select a letter to change the reference without moving the needle. Choose <strong>On axis</strong> to point directly there. The shortest offset is shown, with +180° for a half turn.</p>
 <p>The dial shows one turn. Decimal input accepts up to nine fractional digits. The degree field can hold multiple turns. The compact line omits zero blocks, and the calculator keeps every whole degree.</p>
 </details>
 </main>
@@ -322,12 +322,12 @@ function readBlocks(el){
 }
 // One tick per degree, with clickable labels every 15 degrees.
 const references=[];
-// Positive angles sweep clockwise from the left (West). SVG y grows downward.
-const xy=(t,r)=>[-r*Math.cos(t),-r*Math.sin(t)];
+// Positive angles sweep counterclockwise from the right (East). SVG y grows downward.
+const xy=(t,r)=>[r*Math.cos(t),-r*Math.sin(t)];
 const arc=(t,r)=>t>=FULL
- ? 'M'+(-r)+' 0A'+r+' '+r+' 0 1 1 '+r+' 0A'+r+' '+r+' 0 1 1 '+(-r)+' 0'
- : 'M'+(-r)+' 0A'+r+' '+r+' 0 '+(t>Math.PI?1:0)+' 1 '+xy(t,r);
-const axes=['West','North','East','South'];
+ ? 'M'+r+' 0A'+r+' '+r+' 0 1 0 '+(-r)+' 0A'+r+' '+r+' 0 1 0 '+r+' 0'
+ : 'M'+r+' 0A'+r+' '+r+' 0 '+(t>Math.PI?1:0)+' 0 '+xy(t,r);
+const axes=['East','North','West','South'];
 const letter=h=>axes[h/90][0];
 function scale(){
  let s='';
@@ -342,12 +342,13 @@ function scale(){
   }
  }
  const end=references.push(fromN(END))-1;
- $('ticks').innerHTML=s+'<text class="math" data-key="'+end+'" x="-231" y="22">360°</text>';
+ $('ticks').innerHTML=s+'<text class="math" data-key="'+end+'" x="231" y="22">360°</text>';
 }
-const headings=[90,180,270,0];
+const headings=[90,0,270,180];
 let heading=90,displayExpression='';
 function offset(a,h){
- let n=(a.n-BigInt(h)*N)%END;
+ // A clockwise compass offset decreases the absolute angle.
+ let n=(BigInt(h)*N-a.n)%END;
  if(n>END/2n)n-=END;
  if(n<=-END/2n)n+=END;
  const sign=n<0n?'−':'+',mag=n<0n?-n:n;
@@ -372,13 +373,13 @@ function hybridInput(raw,h){
  const m=s.match(/^([NESWO]|\d{1,3}\s*°)\s*(?:([+-])\s*(.+))?$/i);
  if(m){
   const key=m[1].toUpperCase();
-  h=key.endsWith('°')?parseInt(key,10):({N:90,E:180,S:270,W:0,O:0})[key];
+  h=key.endsWith('°')?parseInt(key,10):({N:90,E:0,S:270,W:180,O:180})[key];
   if(h===360)h=0;
   if(!headings.includes(h))throw Error('Choose N, E, S or W as the reference.');
  }
  const rest=m?m[3]||'0':s.replace(/^[+-]\s*/,'');
  const sign=(m?m[2]:s[0])==='-'?-1n:1n;
- return {h,a:fromN(wrap(BigInt(h)*N+sign*blockOffset(rest)))};
+ return {h,a:fromN(wrap(BigInt(h)*N-sign*blockOffset(rest)))};
 }
 const help='Try N + 500 m° or −012 m° · 345 µ°. You can also use ← and →.';
 function hybridView(a){
@@ -404,7 +405,7 @@ function hybridView(a){
  $('axisLetter').setAttribute('x',hx);$('axisLetter').setAttribute('y',hy);
  const path=$('offsetArc');
  path.setAttribute('stroke',color);
- path.setAttribute('d',delta?'M'+xy(start,94)+'A94 94 0 0 '+(delta<0?0:1)+' '+xy(start+delta,94):'');
+ path.setAttribute('d',delta?'M'+xy(start,94)+'A94 94 0 0 '+(delta<0?0:1)+' '+xy(start-delta,94):'');
  path.setAttribute('marker-end',Math.abs(delta)>.13?'url(#'+(delta<0?'ccw':'cw')+')':'none');
  $('direction').style.color=color;
 }
@@ -443,14 +444,14 @@ function draw(t){
  $('theta').setAttribute('x',tx);$('theta').setAttribute('y',ty);
  $('theta').style.visibility=t<.55?'hidden':'visible';
  const coord=v=>Number(v.toFixed(9)).toFixed(9);
- $('coordX').textContent=coord(-Math.cos(t));$('coordY').textContent=coord(Math.sin(t));
+ $('coordX').textContent=coord(Math.cos(t));$('coordY').textContent=coord(Math.sin(t));
  $('slider').value=String(wrap(current.n));
  $('position').textContent=decimal(wrap(current.n))+'°';
  $('slider').setAttribute('aria-valuetext',$('position').textContent);
 }
 const presets=[0,30,45,60,90,120,180,270,360];
 const tips=['Each step to the right divides a degree block by 1 000.','Use a decimal point, e.g. 89.987655.'];
-let current=fromN(68680378497n),mode=0;
+let current=fromN(111319621503n),mode=0;
 function fields(){
  Array.from($('modes').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));
  if(!mode)makeBlocks($('fields'),'Angle');
@@ -517,7 +518,7 @@ $('random').onclick=()=>{
  render(fromN(n));
 };
 function move(sign){
- const n=current.n+sign*BigInt($('step').value);
+ const n=current.n-sign*BigInt($('step').value);
  render(fromN(n<0n||n>MAX?wrap(n):n));
 }
 $('left').onclick=()=>move(-1n);
@@ -528,8 +529,8 @@ let drag=null;
 function position(e){
  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
  if(Math.hypot(p.x,p.y)<12)return;
- let t=Math.atan2(-p.y,-p.x);if(t<0)t+=FULL;
- if(p.x<0&&Math.abs(p.y)<.4)t=current.pos>5.9?FULL:0;
+ let t=Math.atan2(-p.y,p.x);if(t<0)t+=FULL;
+ if(p.x>0&&Math.abs(p.y)<.4)t=current.pos>5.9?FULL:0;
  render(fromN(BigInt(Math.round(t/FULL*Number(END)))));
 }
 svg.onpointerdown=e=>{
@@ -600,7 +601,7 @@ $('use').onclick=()=>{
 // One plain-text record, with a manual fallback for file:// or denied clipboard access.
 function measurementLine(){
  const a=current;
- return 'Clockwise from West (North = 90°) | Direction '+offset(a,heading).text+' | Angle '+compact(a.n)+' = '+a.deg+'°';
+ return 'East = 0°, North = 90°, West = 180°, South = 270° | + clockwise | Direction '+offset(a,heading).text+' | Angle '+compact(a.n)+' = '+a.deg+'°';
 }
 let reset;
 $('copy').onclick=async()=>{
