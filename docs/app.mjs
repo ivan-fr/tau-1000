@@ -52,6 +52,9 @@ function render(){
   $('title').innerHTML=pages[mode][1]+'<span>.</span>';
   $('subtitle').textContent=pages[mode][2];
   $('paper').textContent=t('Lire le PDF','Read the PDF')+' ↗';
+  const enigma=document.querySelector('.enigma-link');
+  enigma.title=t('Enigma 2027 · Compte à rebours Tau','Enigma 2027 · Tau countdown');
+  enigma.setAttribute('aria-label',enigma.title);
   $('zenodo').textContent=t('Lire le préprint sur Zenodo','Read the preprint on Zenodo')+' ↗';
   $('extra').innerHTML='<details class="tutorial"><summary>'+t('Comment lire les blocs ?','How do I read blocks?')+'</summary><p>'+
     t('Chaque bloc vaut son entier multiplié par la puissance de dix indiquée. Additionne les blocs. Les positions vides valent zéro. Un signe moins initial s’applique à la somme entière.','Multiply each block by its power of ten and add the results. Empty positions count as zero. A leading minus applies to the whole sum.')+'</p><p>'+
