@@ -57,6 +57,7 @@ jobs:
           persist-credentials: false
       - run: |
           shasum -a 256 -c article/SHA256SUMS
+          cmp Tau-1000.pdf article/main.pdf
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends texlive-xetex texlive-latex-extra texlive-fonts-recommended lmodern
       - working-directory: article

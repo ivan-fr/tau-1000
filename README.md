@@ -1,10 +1,13 @@
 # Tau-1000 · Indexed base-1000 notation for exact decimals
 
 [![Verify Tau-1000](https://github.com/ivan-fr/tau-1000/actions/workflows/verify.yml/badge.svg)](https://github.com/ivan-fr/tau-1000/actions/workflows/verify.yml)
+[![DOI 10.5281/zenodo.25119601](https://zenodo.org/badge/DOI/10.5281/zenodo.25119601.svg)](https://doi.org/10.5281/zenodo.25119601)
 
 **Ivan Bešević** · Independent researcher · [ORCID](https://orcid.org/0009-0004-4124-1465)
 
-[Preprint (PDF)](article/main.pdf) · [LaTeX source](article/main.tex) · [Lean proofs](lean/Tau1000) · [Verification workflow](.github/workflows/verify.yml)
+**[Read Tau-1000.pdf](Tau-1000.pdf)** · [Download PDF](https://github.com/ivan-fr/tau-1000/raw/main/Tau-1000.pdf) · [Publication on Zenodo](https://zenodo.org/records/25119601)
+
+[LaTeX source](article/main.tex) · [Lean proofs](lean/Tau1000) · [Verification workflow](.github/workflows/verify.yml)
 
 ## [Play with numbers in the interactive lab ↗](https://ivan-fr.github.io/tau-1000/)
 

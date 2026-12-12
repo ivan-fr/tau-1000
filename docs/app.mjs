@@ -51,7 +51,8 @@ function render(){
   $('eye').textContent=t('Base 1000 = 10³','Base 1000 = 10³');
   $('title').innerHTML=pages[mode][1]+'<span>.</span>';
   $('subtitle').textContent=pages[mode][2];
-  $('paper').textContent=t('Lire le préprint','Read the paper')+' ↗';
+  $('paper').textContent=t('Lire le PDF','Read the PDF')+' ↗';
+  $('zenodo').textContent=t('Lire le préprint sur Zenodo','Read the preprint on Zenodo')+' ↗';
   $('extra').innerHTML='<details class="tutorial"><summary>'+t('Comment lire les blocs ?','How do I read blocks?')+'</summary><p>'+
     t('Chaque bloc vaut son entier multiplié par la puissance de dix indiquée. Additionne les blocs. Les positions vides valent zéro. Un signe moins initial s’applique à la somme entière.','Multiply each block by its power of ten and add the results. Empty positions count as zero. A leading minus applies to the whole sum.')+'</p><p>'+
     t('Exemple : 012E+0 008E-3 405E-6 donne 12 + 0,008 + 0,000405 = 12,008405. La forme compacte garde le premier exposant et utilise un point.','Example: 012E+0 008E-3 405E-6 means 12 + 0.008 + 0.000405 = 12.008405. The compact form keeps the first exponent and uses a point.')+'</p><p>'+

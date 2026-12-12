@@ -23,6 +23,8 @@ nav a[aria-current]{background:var(--ink);color:white}
 .art{width:28%;margin-right:1%}
 .eyebrow,.label,.tag,.step{font:700 12px/1.5 var(--mono);letter-spacing:1.45px;text-transform:uppercase}
 .eyebrow{display:flex;gap:9px;align-items:center}
+.publication{display:inline-block;margin-top:12px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.publication:hover{ text-decoration-thickness:2px }
 .eyebrow:before{content:'';background:var(--accent);width:24px;height:4px}
 h1,h2,p{margin:0}
 h1{font-size:clamp(39px,4.4vw,60px);letter-spacing:-.061em;line-height:1.08;margin:9px 0 11px;font-weight:750}
