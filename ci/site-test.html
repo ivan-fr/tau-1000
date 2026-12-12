@@ -59,6 +59,41 @@ window.addEventListener('load',()=>{
       el('#modes').children[i].click();
       dial.querySelectorAll('#fields input').forEach((input,j)=>enter(input,args[j]));
     };
+    const setHybrid=text=>{
+      el('#expression').value=text;
+      el('#hybridForm').requestSubmit();
+    };
+    assert(el('#headingLine').textContent==='90° + π/6' && el('#degs').textContent==='120°','initial heading');
+    for(let i=0;i<9;i++){
+      el('#headings').children[i].click();
+      assert(el('#degs').textContent==='120°','reference change preserves θ');
+      el('#zero').click();
+      assert(el('#degs').textContent===i*45+'°','on axis '+i);
+      setHybrid('90° + pi/6');
+    }
+    setHybrid('90° − π/6');
+    assert(el('#degs').textContent==='60°' && el('#exact').textContent==='π/3','right offset');
+    assert(dial.defaultView.measurementLine().includes('90° − π/6'),'hybrid export');
+    setHybrid('0° - pi/4');
+    assert(el('#degs').textContent==='315°' && el('#headingLine').textContent==='0° − π/4','negative wrap');
+    setHybrid('360° + 1/4');
+    assert(el('#degs').textContent==='45°','positive wrap');
+    setHybrid('90° - π');
+    assert(el('#headingLine').textContent==='90° + π','half-turn convention');
+    setHybrid('90° + 0.125*pi');
+    assert(el('#headingLine').textContent==='90° + π/8','decimal multiple');
+    setHybrid('90° - 0.0000185 rad');
+    assert(el('#offsetBlocks').textContent==='|Δ| = 018 µrad · 500 nrad','decimal offset');
+    const before=el('#canonical').textContent;
+    setHybrid('90° − 018 µrad · 500 nrad');
+    assert(before===el('#canonical').textContent && el('#direction').textContent.includes('Right'),'block offset');
+    setHybrid('0° + 999 nrad');
+    assert(el('#canonical').textContent==='= 999 nrad','fine offset');
+    for(const bad of ['90° + 1000 mrad','+ 001 nrad · 002 rad','45° + pi/0','22° + π/4','90° - 0,1','90° +','+alert(1)']){
+      setHybrid(bad);
+      assert(el('#hybridHelp.error'),'invalid hybrid '+bad);
+    }
+    setHybrid('90° + pi/6');
     for(const [i,n] of [1000000,100000000,1000000000,523598776,785398163,1047197551,1570796327,3141592654,6283185307].entries()){
       el('#presets').children[i].click();
       assert(+el('#slider').value===n,'preset '+i);
