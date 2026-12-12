@@ -26,6 +26,7 @@ h1{font-size:clamp(32px,4vw,48px);line-height:1.13;letter-spacing:-.05em}
 section{min-width:0}
 .dial{display:flex;flex-direction:column;justify-content:space-between;padding:24px 28px;background:radial-gradient(circle at center,#15323760,transparent 65%),radial-gradient(#91b5c418 .85px,transparent 1px) center/18px 18px,#0b131b;border-right:1px solid var(--edge)}
 h2,.label{font:600 12px/1.5 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+h2 b{text-transform:none}
 h2 span{color:var(--mint);margin-right:8px}
 #status{color:var(--mint);font:12px var(--mono)}
 #status:before{content:"";display:inline-block;width:7px;height:7px;background:currentColor;border-radius:100%;margin-right:8px}
@@ -103,10 +104,10 @@ footer{border-top:1px solid var(--edge);padding:22px 0;flex-wrap:wrap}
 <a class="links" href="../">← Back to the lab</a>
 </header>
 <main>
-<div class="intro row"><div><h1>Orbital angles</h1><p>Drag the orange point to measure a turn in integer Tau blocks.</p></div><div class="identity">1 τ = 2π rad = 360°</div></div>
+<div class="intro row"><div><h1>Orbital angles</h1><p>Drag the orange point. Read thousandths (mτ) and millionths (µτ) of a turn.</p></div><div class="identity">001 τ = 2π rad = 360°</div></div>
 <div class="instrument">
 <section class="dial">
-<div class="row"><h2><span>01</span> Orbit · mTau</h2><div id="status">Manual</div></div>
+<div class="row"><h2><span>01</span> Orbit · <b>mτ</b></h2><div id="status">Manual</div></div>
 <svg id="orbit" viewBox="-250 -250 500 500" role="img" aria-label="Angle dial, counterclockwise from the right. Use the slider below for keyboard input.">
 <defs>
 <radialGradient id="wash"><stop stop-color="#53fbd2" stop-opacity=".04"/><stop offset="1" stop-color="#53fbd2" stop-opacity=".28"/></radialGradient>
@@ -126,7 +127,7 @@ footer{border-top:1px solid var(--edge);padding:22px 0;flex-wrap:wrap}
 <g id="dot"><circle r="19" fill="#ff995c" opacity=".2"/><circle r="9" stroke="#ffce91" stroke-width="2" fill="#ff873f"/><circle r="3" fill="#fff3dc"/></g>
 <g id="badge"><rect x="-84" y="-16" width="168" height="32" rx="8" fill="#111f29" stroke="#704632"/><text class="point" id="marker"></text></g>
 </svg>
-<div class="track"><input id="slider" type="range" min="0" max="1000000" step="1" aria-label="Angle in microtau"><div class="row"><small>000 mTau</small><small>1 000 mTau</small></div></div>
+<div class="track"><input id="slider" type="range" min="0" max="1000000" step="1" aria-label="Angle in millionths of a turn"><div class="row"><small>000 mτ</small><small>1 000 mτ</small></div></div>
 <div class="row"><button id="play" aria-pressed="false">▶ Play</button><span class="hint">Simulation</span><select id="speed" aria-label="Simulated time per orbit"><option value="60">60 s / turn</option><option value="20" selected>20 s / turn</option><option value="5">5 s / turn</option></select></div>
 </section>
 <section class="console">
@@ -137,7 +138,7 @@ footer{border-top:1px solid var(--edge);padding:22px 0;flex-wrap:wrap}
 <div class="preset" id="presets"></div></div>
 <form id="edit" class="editor">
 <h2><span>03</span> Convert an angle</h2>
-<div class="modes" id="modes"><button type="button" aria-pressed="true">Tau blocks</button><button type="button" aria-pressed="false">Radians</button><button type="button" aria-pressed="false">Degrees</button></div>
+<div class="modes" id="modes"><button type="button" aria-pressed="true">τ blocks</button><button type="button" aria-pressed="false">Radians</button><button type="button" aria-pressed="false">Degrees</button></div>
 <div class="row"><div id="fields"></div><button id="apply">Set angle</button></div>
 <div id="hint" class="hint" aria-live="polite"></div>
 </form>
@@ -146,10 +147,11 @@ footer{border-top:1px solid var(--edge);padding:22px 0;flex-wrap:wrap}
 <section class="reference"><h2>One orbit · three scales</h2>
 <table><thead><tr><th>Unit</th><th>Turns</th><th>Radians</th><th>Degrees</th></tr></thead>
 <tbody><tr><td>001 τ</td><td>1</td><td>2π</td><td>360°</td></tr>
-<tr><td>001 mTau</td><td>1/1 000</td><td>2π/1 000</td><td>0.36°</td></tr>
-<tr><td>001 µTau</td><td>1/1 000 000</td><td>2π/1 000 000</td><td>0.00036°</td></tr></tbody></table>
+<tr><td>001 mτ</td><td>1/1 000</td><td>2π/1 000</td><td>0.36°</td></tr>
+<tr><td>001 µτ</td><td>1/1 000 000</td><td>2π/1 000 000</td><td>0.00036°</td></tr></tbody></table>
+<p>In this lab, τ labels one full turn. Its measure in radians is the circle constant τ = 2π. We use mτ and µτ for angles, and mTau and µTau for durations.</p>
 <p>One turn corresponds to one tropical year (about 365.2422 days) in a uniform model. The dial shows mean orbital phase. Earth’s actual angular speed varies along its orbit.</p>
-<p>Each step divides the previous unit by 1 000. The dial rounds to the nearest µTau, with ties rounded up. For example, π/6 gives ≈ 083 mTau · 333 µTau, while π/3 gives ≈ 166 mTau · 667 µTau. Maximum rounding error is 0.00018°.</p>
+<p>Each step divides the previous unit by 1 000. The dial rounds to the nearest µτ, with ties rounded up. For example, π/6 gives ≈ 083 mτ · 333 µτ, while π/3 gives ≈ 166 mτ · 667 µτ. Maximum rounding error is 0.00018°.</p>
 </section>
 </main>
 <footer><span>© 2026 Ivan Bešević</span><a href="https://doi.org/10.5281/zenodo.25119601">Tau-1000 preprint ↗</a></footer>
@@ -158,7 +160,7 @@ footer{border-top:1px solid var(--edge);padding:22px 0;flex-wrap:wrap}
 const $=id=>document.getElementById(id);
 const TAU=2*Math.PI, N=1000000, pad=n=>String(n).padStart(3,'0');
 const presets=[['0',0,1],['π/6',1,12],['π/4',1,8],['π/3',1,6],['π/2',1,4],['π',1,2],['2π',1,1]];
-const tips=['Enter whole blocks. To make one full turn, enter 1000 mTau and 000 µTau.','Use a decimal point or a π expression, e.g. 3.14159, pi/4, 3π/2 or 2*pi.','Enter 0 to 360 degrees, e.g. 22.5.'];
+const tips=['Enter whole blocks. To make one full turn, enter 1000 mτ and 000 µτ.','Use a decimal point or a π expression, e.g. 3.14159, pi/4, 3π/2 or 2*pi.','Enter 0 to 360 degrees, e.g. 22.5.'];
 function gcd(a,b){while(b)[a,b]=[b,a%b];return a}
 function ratio(a,b,pi=false){
  const g=gcd(a,b);a/=g;b/=g;
@@ -179,7 +181,7 @@ function readAngle(values,mode){
  const s=values[0].trim();
  if(mode===0){
    if(!/^\d{1,4}$/.test(s)||!/^\d{1,3}$/.test(values[1])||Number(s)>1000)
-     throw Error('Use 0–1000 mTau and 0–999 µTau, in whole numbers.');
+     throw Error('Use 0–1000 mτ and 0–999 µτ, in whole numbers.');
    return rational(Number(s)*1000+Number(values[1]),N);
  }
  const p=s.match(/^(?:(\d{1,12})\s*\*?\s*)?(?:pi|π)(?:\s*\/\s*(\d{1,12}))?$/i);
@@ -213,7 +215,7 @@ function split(){
 }
 function blockText(){
  const [m,u]=split();
- return angle.units===N?'001 τ · 000 mTau · 000 µTau':m+' mTau · '+u+' µTau';
+ return angle.units===N?'001 τ · 000 mτ · 000 µτ':m+' mτ · '+u+' µτ';
 }
 function syncInputs(){
  const values=mode===0?split():[mode===1?(angle.raw?angle.rad:angle.pi):angle.deg];
@@ -238,9 +240,9 @@ function render(){
  $('slider').setAttribute('aria-valuetext',approx+blockText());
  if(previousBlocks!==approx+m+u){
  previousBlocks=approx+m+u;
- $('value').innerHTML=approx+(units===N?'001 <small>τ</small>':m+' <small>mTau</small> <i>·</i> '+u+' <small>µTau</small>');
+ $('value').innerHTML=approx+(units===N?'001 <small>τ</small>':m+' <small>mτ</small> <i>·</i> '+u+' <small>µτ</small>');
  }
- $('fraction').textContent=(units===N?'1 000 mTau · 000 µTau  ·  ':'')+turn+' × 2π rad';
+ $('fraction').textContent=(units===N?'1 000 mτ · 000 µτ  ·  ':'')+turn+' × 2π rad';
  $('exact').textContent=pi;$('rads').textContent=rad;$('degs').textContent=deg+'°';
  for(const [i,b] of Array.from($('presets').children).entries())b.setAttribute('aria-pressed',String(pi===presets[i][0]));
  $('fallback').hidden=true;
@@ -287,7 +289,7 @@ function edit(i){
  mode=i;
  for(const [j,btn] of Array.from($('modes').children).entries())btn.setAttribute('aria-pressed',String(i===j));
  $('fields').replaceChildren();
- for(const unit of [['mTau','µTau'],['rad'],['°']][mode]){
+ for(const unit of [['mτ','µτ'],['rad'],['°']][mode]){
   const label=document.createElement('label'),input=document.createElement('input');
   input.inputMode=['numeric','text','decimal'][mode];input.autocomplete='off';input.maxLength=32;
   input.setAttribute('aria-label',unit==='°'?'Degrees':unit);
@@ -302,11 +304,14 @@ $('edit').onsubmit=e=>{
  try{set(readAngle(Array.from($('fields').querySelectorAll('input'),el=>el.value),mode))}
  catch(err){$('hint').textContent=err.message;$('hint').classList.add('error')}
 };
+function measurementLine(){
+ const a=angle;
+ return 'θ '+(a.rounded?'≈ ':'= ')+blockText()+' | θ = '+a.turn+' × 2π rad'+(a.raw?'':' = '+a.pi+' rad')+(a.raw?' = ':' ≈ ')+a.rad+' rad | '+(a.raw?'≈ ':'')+a.deg+'°';
+}
 let reset;
 $('copy').onclick=async()=>{
  pause();
- const a=angle;
- const text='θ '+(a.rounded?'≈ ':'= ')+blockText()+' | θ = '+a.turn+' × 2π rad'+(a.raw?'':' = '+a.pi+' rad')+(a.raw?' = ':' ≈ ')+a.rad+' rad | '+(a.raw?'≈ ':'')+a.deg+'°';
+ const text=measurementLine();
  const caption=$('copy').querySelector('span');
  try{await navigator.clipboard.writeText(text);caption.textContent='Copied ✓'}
  catch{const box=$('fallback');box.hidden=false;box.value=text;box.select();caption.textContent='Copy manually'}
