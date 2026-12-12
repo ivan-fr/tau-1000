@@ -1,0 +1,63 @@
+\section{Computational properties and a transcription check}
+For $r$ and $s$ nonzero input blocks, forming a product by direct
+convolution costs $rs$ integer products and accumulations. For a span of
+$W$ positions, dense normalization scans $W$ columns plus any extra
+carry digits, with at most one sign restart. These are counts of arithmetic
+operations. They exclude the bit cost of large intermediate integers.
+For magnitudes, one raw product column is bounded by
+$999^2\min(r,s)$. No universal storage advantage follows from sparsity.
+Indeed $B^h-1$ requires $h$ nonzero output blocks for two one-block inputs.
+Implementations should cap exponent range, input length and work before
+materializing a dense expansion.
+
+\subsection{An optional check for indexed magnitudes}
+Fix a window of $w+1$ consecutive indices, including positions whose
+implicit coefficient is zero. Keep the sign, unit, window and check field
+fixed. For $m\ge2$ relatively prime to $B$ store
+\[
+ R_m(a)=\left(\sum_k a_k B^k\right)\bmod m,\qquad
+ B^{-1}\text{ denotes the modular inverse of }B .
+\]
+This test is applied after syntax validation. It covers the replacement
+of one digit, deletion of one block or insertion into a gap, and exchanges
+of two unequal digits, including moving one block into a gap.
+
+\begin{theorem}[Sharp criterion for positional residues]
+All these errors are detected exactly when
+\[
+ m\ge1000 \quad\text{and}\quad
+ \frac{m}{\gcd(m,1000^d-1)}\ge1000
+ \quad(1\le d\le w).
+\]
+For $k=-6,\ldots,6$, the least admissible modulus is $1003$.
+\end{theorem}
+\begin{proof}
+A substitution changes the residue by $\Delta B^i$, with
+$1\le|\Delta|\le999$. Cancellation occurs exactly when $m$ divides
+$\Delta$. For an exchange the change up to sign is
+$\Delta B^i(B^d-1)$. Since $B^i$ is invertible, cancellation is equivalent
+to divisibility of $\Delta$ by $m/\gcd(m,B^d-1)$. Every positive
+difference up to 999 occurs, by exchanging that digit with zero.
+
+The first candidate above 999 coprime to 1000 is 1001. It fails at
+$d=2$ since $1000\equiv-1\pmod{1001}$. The next candidate is
+$1003=17\cdot59$. Here $1000\equiv-3$ modulo both primes. Modulo 17
+its eighth power is $-1$, giving order 16. Modulo 59 its powers for
+$d=1,\ldots,12$ are
+$56,9,32,22,52,21,55,12,23,49,30,28$, none equal to one.
+Thus all twelve greatest common divisors equal one.
+\end{proof}
+For instance \code{12E+0 8E-3 405E-6} has check 723.
+The bound is local. At distance 16, exchanging 59 and zero can preserve
+the residue because $17$ divides $1000^{16}-1$. The check does not
+authenticate data, protect metadata, or detect all simultaneous errors.
+Minimality is restricted to this positional family of moduli.
+
+\subsection{Choosing a larger window}
+For a prime modulus $p>999$ coprime to $B$, the criterion reduces to
+$w<\operatorname{ord}_p(B)$. For instance 1009 is prime by trial
+division through 31. Modulo 1009, the powers of $B$ at exponents
+$84,42,28,12$ are respectively $1,1008,634,394$. The last three
+exponents are 84 divided by each of its distinct prime divisors.
+Thus the order is 84. This option covers 84 consecutive positions,
+but positions 84 apart have identical weights.

@@ -1,0 +1,5 @@
+name = "tau1000"
+version = "1.0.0"
+defaultTargets = ["Tau1000"]
+[[lean_lib]]
+name = "Tau1000"

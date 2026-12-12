@@ -1,0 +1,71 @@
+\section{Mathematical formulation}
+Set $B=1000$ and let $\D=\Z[1/10]=\{a10^{-p}:a\in\Z,\ p\in\Z_{\ge0}\}$.
+Use a fixed reference unit outside the numerical encoding.
+
+\begin{definition}[Canonical record]
+A nonzero record is a sign $\sigma\in\{-1,1\}$ and a nonempty finite list
+$((c_1,k_1),\ldots,(c_r,k_r))$ with $1\le c_i<B$, $c_i\in\Z$ and
+$k_1>\cdots>k_r$ in $\Z$. Its value is
+$\sigma\sum_{i=1}^{r} c_i B^{k_i}$. The empty list has positive sign
+and value zero. Write $a_k$ for the coefficient at index $k$, taking
+$a_k=0$ at every omitted position.
+\end{definition}
+
+\begin{proposition}[Finite representation]
+Evaluation is a bijection from canonical records to $\D$.
+A reduced rational $a/b$ with $b>0$ has such a record exactly when
+$b=2^u5^v$ for nonnegative integers $u,v$.
+\end{proposition}
+\begin{proof}
+Every term is a terminating decimal. Conversely for $x=a10^{-p}\ne0$ take
+$m=\lceil p/3\rceil$. Then $B^m|x|=|a|10^{3m-p}$ is an integer.
+Repeated Euclidean division by $B$ gives its digits, whose indices we
+decrease by $m$. Delete zero digits and restore the sign. If two records
+agree in value, their signs agree. A common shift makes both magnitudes
+integers. Reduction modulo $B$ fixes the lowest digit, including a possible
+zero. Subtraction and division by $B$ give equality at every higher
+position by induction. Finally, $b$ divides a power of ten exactly when
+it has no other prime factors.
+\end{proof}
+
+\begin{proposition}[Real inputs and a canonical tail]
+For $x\ge0$ define
+\[
+ a_k=\lfloor xB^{-k}\rfloor-B\lfloor xB^{-k-1}\rfloor,\qquad
+ L_j(x)=B^j\lfloor xB^{-j}\rfloor .
+\]
+Then $0\le a_k<B$, only finitely many positive indices are nonzero, and
+\[
+ x=\sum_{k\in\Z}a_k B^k,\qquad
+ \sum_{k\ge j}a_k B^k=L_j(x),\qquad 0\le x-L_j(x)<B^j.
+\]
+This is the unique expansion without an eventually all-999 tail towards
+negative infinity.
+\end{proposition}
+\begin{proof}
+The digits are Euclidean remainders. The sum telescopes from $j$ up to
+any index above the leading digit. The floor bound gives convergence as
+$j\to-\infty$. A tail below $j$ has value at most
+$999\sum_{k<j}B^k=B^j$, with equality only if all its digits are 999.
+The strict floor bound rules out that case. Conversely every expansion
+without such a tail has the same floors and therefore the same digits.
+\end{proof}
+
+\begin{example}
+$1/3=\sum_{j\ge1}333B^{-j}$, while $1$ uses a single unit block rather
+than $\sum_{j\ge1}999B^{-j}$. With a sign, truncation acts on the
+magnitude and hence rounds towards zero. Each real has an expansion,
+but an arbitrary real need not admit an algorithm producing its digits.
+\end{example}
+
+\begin{proposition}[Unit conversion on an integer grid]
+Let one target unit equal $p/q$ source units in lowest terms, with
+$p,q>0$. Write $p=2^\alpha 5^\beta h$, where $\gcd(h,10)=1$.
+An integer count $n$ of source units has a finite target record exactly
+when $h\mid n$.
+\end{proposition}
+\begin{proof}
+Conversion gives $nq/p$. Since $p$ and $q$ are coprime, the reduced
+denominator is $p/\gcd(p,n)$. Its factors other than two and five
+disappear precisely when $h$ divides $n$.
+\end{proof}

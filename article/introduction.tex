@@ -1,0 +1,33 @@
+\section{Introduction}
+
+The string \code{1,234} can denote either 1234 or 1234 thousandths.
+Even after resolving punctuation, the English and French word
+\emph{trillion} can refer to values differing by a factor of one million
+\cite{scales}. Both the point and the comma are permitted as decimal
+markers in international metrological practice \cite{marker}. A data
+exchange therefore needs an explicit convention.
+
+We study a representation with two readings. In the first, the terms of
+\code{12E+0 8E-3 405E-6} denote twelve units, eight thousandths and
+405 millionths. Exponents bind locally, and a single initial sign binds
+globally. In the second, \code{12.008405E+0} is the unique compact rendering
+of the same value. Only the first syntax dispenses entirely with a radix
+mark. Neither syntax requires a natural-language name for a large number.
+
+\subsection*{Related work and historical context}
+The construction combines familiar positional numeration, engineering
+notation and decimal grouping. For example, PostgreSQL stores groups
+of four decimal digits for its numeric type \cite{postgres}, and Java's
+\code{BigDecimal} pairs an integer with a scale and provides engineering
+formatting \cite{java}. SI prefixes supply a related vocabulary for powers
+of ten \cite{si}. Error-detecting check characters have a separate
+standardization history \cite{checks}. We make no priority claim for
+radix arithmetic, engineering notation or residue codes.
+
+\subsection*{Scope}
+Our contribution is a precise profile with a finite-window error guarantee
+and two unit-grid tests. An exact decimal parser is essential. For example,
+binary floating-point generally rounds $1/10$ at input \cite{binary}.
+Changing the printed label after that conversion cannot restore the source
+decimal. We distinguish a value, a unit, an admissible grid and uncertainty.
+The last three cannot in general be inferred from the value alone.

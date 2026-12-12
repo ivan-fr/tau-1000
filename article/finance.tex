@@ -1,0 +1,53 @@
+\section{Financial quotations and Bitcoin}
+\subsection{Dimensioned records}
+Use distinct fields for numerical value, unit, admissible step, and rounding
+policy. For a price also specify the quoted pair, source and observation
+time if it represents market data. All prices here are hypothetical.
+A price in USD/BTC times a quantity in BTC yields a value in USD.
+Addition requires matching dimensions and units or explicit conversion.
+
+\begin{center}
+\begin{tabular}{lll}\toprule
+Example & Indexed amount & Engineering form\\\midrule
+45\,500 EUR &\code{45E+3 500E+0}&\code{45.5E+3}\\
+1\,250\,000 &\code{1E+6 250E+3}&\code{1.25E+6}\\
+350 milliards (FR)&\code{350E+9}&\code{350E+9}\\
+2.4 billions (FR)&\code{2E+12 400E+9}&\code{2.4E+12}\\
+8.75 trillions (FR)&\code{8E+18 750E+15}&\code{8.75E+18}\\
+\bottomrule\end{tabular}
+\end{center}
+The equivalent scientific strings \code{4.55E+4} and \code{3.5E+11}
+are outside the strict engineering grammar. A reference price of
+$10^5$ is \code{100E+3}. If quoting relative to a reference $P_0$,
+store it separately and distinguish $P/P_0$ from $(P-P_0)/P_0$.
+
+\subsection{Intermediate levels and a settlement test}
+Between $B^{k+1}$ and $B^k$, the two intervening decade weights are
+$100B^k$ and $10B^k$. Each coefficient has a unique internal decomposition
+$c_k=100h+10t+u$ with $h,t,u$ ordinary decimal digits. A hierarchy of
+display steps therefore requires no new block type.
+
+\begin{center}\small
+\begin{tabular}{llll}\toprule
+BTC exponent & Indexed step & Satoshis & Display interpretation\\\midrule
+$0$&\code{1E+0}&100\,000\,000&one BTC\\
+$-1,-2,-3$&\code{100E-3}, \code{10E-3}, \code{1E-3}&$10^7,10^6,10^5$&milli-block\\
+$-4,-5,-6$&\code{100E-6}, \code{10E-6}, \code{1E-6}&$10^4,10^3,10^2$&micro-block\\
+$-7,-8,-9$&\code{100E-9}, \code{10E-9}, \code{1E-9}&$10,1,1/10$&nano-block\\
+\bottomrule\end{tabular}
+\end{center}
+Bitcoin Core counts $10^8$ satoshis per BTC \cite{btc}. On this grid a
+canonical amount is an integer number of satoshis exactly when all blocks
+below $k=-3$ vanish and $10\mid c_{-3}$, with omitted digits zero.
+Indeed the lower tail is strictly smaller than $10^{-9}$ BTC. Multiplying
+by $10^9$ must give an integer divisible by ten, forcing both conditions.
+This is a denomination test only. Transaction policy and monetary range
+checks are separate.
+
+\subsection{Worked trade}
+Take a hypothetical price of \code{104E+3 280E+0 750E-3} USD/BTC
+and a quantity of \code{12E-3 345E-6 670E-9} BTC, or 1\,234\,567 satoshis.
+The exact product in USD is \[104280.75\times0.01234567=1287.4157268525.\]
+Its indexed form is \code{1E+3 287E+0 415E-3 726E-6 852E-9 500E-12}.
+A single nearest-cent rounding gives 128\,742 cents, with signed error
+$+0.0042731475$ USD. No fees or spread are included.

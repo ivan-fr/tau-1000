@@ -1,0 +1,6 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages": [],
+ "name": "tau1000",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

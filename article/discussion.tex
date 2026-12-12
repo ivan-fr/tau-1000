@@ -1,0 +1,61 @@
+\section{Cognitive ergonomics and limitations}
+Consider \code{0.00045} and \code{0.0045}. The first becomes
+\code{450E-6} and the second \code{4E-3 500E-6}. The change is visible
+in the exponents and the number of blocks. A reader must still distinguish
+signs and letter case. Indexed text can be longer than a decimal, and an
+omitted block can remain syntactically valid. A zero omitted from a measured
+quantity can erase a statement of resolution. For example, 1.20 and 1.2
+have the same record. Report an instrument step and uncertainty separately.
+
+\textbf{Proposed study.}
+Use a randomized, counterbalanced within-person comparison of localized
+decimal, engineering and indexed displays. Recruit readers accustomed to
+point and comma conventions. Match underlying magnitudes and density,
+balance training, avoid repeating a value within a participant, and test
+transcription and magnitude comparison separately. Predefine the primary
+outcome as the fraction of transcription trials with an incorrect value.
+Report missing responses, errors by factors of ten and one thousand,
+reading time and confidence intervals. Model participant and item effects
+and analyze language interactions. Evaluate the check field in a separate
+condition. No participants or behavioral measurements are reported here.
+
+\textbf{Reproducibility.}
+The companion implementation uses Python integers and rational numbers.
+It checks both form conversions, direct column operations against a rational
+oracle, the window test over $78\cdot999$ exchange differences and the
+unit-grid examples. The implementation limits $|k|$ to 4096. This is a
+resource policy rather than a mathematical bound.
+
+\section{Conclusion}
+Explicit indices allow a reader or parser to recover a scale without an
+implicit radix position. The finite-window residue gives a precise guarantee
+under a restricted error model. The two applications show why exact decimal
+encoding and exact unit conversion are distinct requirements. Further work
+should measure the costs of longer strings and the benefit of local labels.
+
+\textbf{Disclosure.} The author proposed the notation and applications.
+ChatGPT assisted with formalization, implementation and writing. This
+preprint has not been independently peer reviewed.
+
+\begingroup\small
+\begin{thebibliography}{9}\setlength{\itemsep}{1pt}
+\bibitem{scales} Government of Canada, Translation Bureau.
+\href{https://nos-langues.canada.ca/fr/cles-de-la-redaction/billion}{Billion, Clés de la rédaction}.
+\bibitem{marker} CGPM (2003).
+\href{https://www.bipm.org/en/committees/cg/cgpm/22-2003/resolution-10}{Resolution 10, Symbol for the decimal marker}.
+\bibitem{postgres} PostgreSQL Global Development Group.
+\href{https://www.postgresql.org/docs/11/datatype-numeric.html}{Numeric types, Section 8.1}.
+\bibitem{java} Oracle.
+\href{https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/math/BigDecimal.html}{BigDecimal, Java SE 26}.
+\bibitem{si} BIPM.
+\href{https://www.bipm.org/en/measurement-units/si-prefixes}{The International System of Units, prefixes}.
+\bibitem{checks} ISO/IEC.
+\href{https://www.iso.org/standard/31531.html}{7064, Check character systems}.
+\bibitem{binary} Python Software Foundation.
+\href{https://docs.python.org/3/tutorial/floatingpoint.html}{Floating-point arithmetic, issues and limitations}.
+\bibitem{year} US Naval Observatory.
+\href{https://aa.usno.navy.mil/faq/leap_years}{Leap years and the tropical year}.
+\bibitem{btc} Bitcoin Core.
+\href{https://github.com/bitcoin/bitcoin/blob/master/src/consensus/amount.h}{Amount definitions, consensus/amount.h}.
+\end{thebibliography}\endgroup
+\endinput

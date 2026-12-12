@@ -1,0 +1,62 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{153952}
+\definecolor{accent}{HTML}{00695F}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=ink,citecolor=accent,
+pdftitle={Indexed Base-1000 Notation for Exact Decimals},pdfauthor={Ivan Bešević}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Indexed base-1000 notation}
+\fancyhead[R]{\small\color{ink}Bešević \quad / \quad Research note}
+\fancyfoot[C]{\thepage}
+\setlength\parindent{0pt}\setlength\parskip{4pt}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}[proposition]{Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Definition}
+\newtheorem{example}[proposition]{Example}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Tau}{\mathrm{Tau}_{0}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\B}{1000}
+\begin{document}
+\thispagestyle{plain}
+{\color{accent}\small APPLIED MATHEMATICS \quad / \quad PREPRINT \hfill 12 DECEMBER 2026}
+\par\medskip
+{\color{ink}\raggedright\huge\bfseries Indexed Base-1000 Notation\\for Exact Decimals\par}
+{\Large Sparse blocks, transcription checks and unit grids\par}
+\medskip
+\textbf{Ivan Bešević} \quad Independent researcher \quad
+\href{https://orcid.org/0009-0004-4124-1465}{ORCID 0009-0004-4124-1465}
+\begin{abstract}
+We specify a decimal interchange format in which each nonzero group of
+three digits carries an explicit signed exponent divisible by three.
+We prove uniqueness for terminating decimals and give truncation bounds
+for real inputs. An equivalent engineering string supports compact display.
+For a window of thirteen block positions, we show that 1003 is the smallest
+modulus coprime to 1000 for which the positional residue detects every
+single block substitution and every exchange of unequal blocks. We also
+derive exact compatibility conditions for a conventional solar-year duration
+and for integer satoshi amounts. These examples separate representability
+from measurement resolution and settlement rules. An executable reference
+implementation checks arithmetic, parsing and error cases. Whether explicit
+labels reduce human transcription errors remains an empirical question.
+\end{abstract}
+
+\input{introduction}
+\clearpage
+\input{formulation}
+\clearpage
+\input{encoding}
+\clearpage
+\input{checks}
+\clearpage
+\input{time}
+\clearpage
+\input{finance}
+\clearpage
+\input{discussion}
+\end{document}

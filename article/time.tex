@@ -1,0 +1,60 @@
+\section{Solar Tau and the reference table}
+The tropical year is approximately 365.2422 days \cite{year}. For
+reproducibility we propose a fixed duration inspired by this approximation,
+\[
+ 1\,\Tau:=365.2422\times86400\ \mathrm{s}
+ =31\,556\,926.08\ \mathrm{s}
+ =\frac{788\,923\,152}{25}\ \mathrm{s}.
+\]
+The subscript distinguishes the convention from a measured astronomical
+interval. We omit it in display tags below. This is a duration scale, not
+an epoch or a calendar. A model tied to the actual Sun would require a
+specified astronomical definition, epoch, time scale and uncertainty.
+
+\begin{center}
+\small
+\begin{tabular}{rllllll}\toprule
+$k$ & Factor & Token & SI prefix & US short & FR long & Duration in seconds\\
+\midrule
+6 &$10^{18}$&\code{1E+18}&exa E&quintillion&trillion&$3.155692608\,10^{25}$\\
+5 &$10^{15}$&\code{1E+15}&peta P&quadrillion&billiard&$3.155692608\,10^{22}$\\
+4 &$10^{12}$&\code{1E+12}&tera T&trillion&billion&$3.155692608\,10^{19}$\\
+3 &$10^{9}$&\code{1E+9}&giga G&billion&milliard&$3.155692608\,10^{16}$\\
+2 &$10^{6}$&\code{1E+6}&mega M&million&million&$3.155692608\,10^{13}$\\
+1 &$10^{3}$&\code{1E+3}&kilo k&thousand&mille&$3.155692608\,10^{10}$\\
+0 &$10^{0}$&\code{1E+0}&none&one&unité&$3.155692608\,10^{7}$\\
+$-1$ &$10^{-3}$&\code{1E-3}&milli m&1/thousand&1/mille&$3.155692608\,10^{4}$\\
+$-2$ &$10^{-6}$&\code{1E-6}&micro $\mu$&1/million&1/million&$3.155692608\,10^{1}$\\
+$-3$ &$10^{-9}$&\code{1E-9}&nano n&1/billion&1/milliard&$3.155692608\,10^{-2}$\\
+$-4$ &$10^{-12}$&\code{1E-12}&pico p&1/trillion&1/billion&$3.155692608\,10^{-5}$\\
+$-5$ &$10^{-15}$&\code{1E-15}&femto f&1/quadrillion&1/billiard&$3.155692608\,10^{-8}$\\
+$-6$ &$10^{-18}$&\code{1E-18}&atto a&1/quintillion&1/trillion&$3.155692608\,10^{-11}$\\
+\bottomrule\end{tabular}
+\end{center}
+Here 1/name denotes a reciprocal. Prefixes are shown for comparison
+\cite{si}. These labels do not confer SI status on Tau.
+
+\subsection{Intermediate levels and quantization}
+The intermediate factors $10^{-1},10^{-2},10^{-4},10^{-5}$ are
+$100$ mTau, $10$ mTau, $100$ microTau and $10$ microTau.
+They last 36.52422 days, 3.652422 days, 3155.692608 seconds
+and 315.5692608 seconds respectively. One mTau lasts
+8 h 45 min 56.92608 s. A microTau lasts exactly 31.55692608 s
+in this convention. The 0.03155692608 s level is one nanoTau.
+
+For grid spacing $q>0$ let $N$ be the nearest integer to $t/q$,
+breaking ties towards even integers. The signed error $Nq-t$ lies
+in $[-q/2,q/2]$. At microTau resolution the results are
+\begin{center}
+\begin{tabular}{r r l r}\toprule
+Input (s)& Count & Display & Error (s)\\\midrule
+6000 &190&$190\,\mu\mathrm{Tau}$&$-4.1840448$\\
+90000&2852&$2\,\mathrm{mTau}\mid852\,\mu\mathrm{Tau}$&$+0.35318016$\\
+\bottomrule\end{tabular}
+\end{center}
+\textbf{Exact conversion criterion.}
+For an integer $s$ in seconds, the numerical value in Tau is
+$25s/(16\cdot49\,307\,697)$. Since $49\,307\,697$ is coprime to ten,
+Section 2 gives a finite Tau record if and only if $49\,307\,697$ divides
+$s$. The least such positive duration is $1.5625$ Tau. Keeping integer
+seconds as the source avoids losing information during display.

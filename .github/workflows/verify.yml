@@ -1,0 +1,66 @@
+name: Verify Tau-1000
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  lean:
+    name: Lean kernel, axiom audit and Python comparison
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean toolchain
+        shell: bash
+        run: |
+          curl --proto '=https' -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean/lean-toolchain)"
+      - run: bash ci/check-lean.sh
+  python:
+    name: Python ${{ matrix.python }} / exact arithmetic
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12', '3.14']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -B -m unittest discover -s implementation -v
+      - run: python -B implementation/replay.py > /dev/null
+  julia:
+    name: Julia / independent replay against Python
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687
+        with:
+          version: '1.11'
+      - run: bash ci/compare.sh
+  paper:
+    name: Preprint / XeLaTeX
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          shasum -a 256 -c article/SHA256SUMS
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-xetex texlive-latex-extra lmodern
+      - working-directory: article
+        run: |
+          xelatex -no-shell-escape -halt-on-error main.tex
+          xelatex -no-shell-escape -halt-on-error main.tex
+          if grep -Ei 'undefined references|Overfull|Missing character' main.log; then exit 1; fi
