@@ -18,6 +18,13 @@ window.addEventListener('load',()=>{
     assert(doc().documentElement.lang==='en','default language');
     assert(find('#title').textContent==='Play with numbers.','explorer');
     assert(doc().documentElement.scrollWidth<=390,'mobile overflow');
+    const link=find('header a#angles');
+    assert(link?.textContent==='Degree lab ↗' && link.getAttribute('href')==='angles/','header degree lab');
+    for(const width of [320,390,768,1024,1440,390]){
+      frame.width=width;
+      const box=link.getBoundingClientRect();
+      assert(box.width>0 && box.left>=0 && box.right<=width && box.bottom<=find('header').getBoundingClientRect().bottom,'header link '+width);
+    }
     for (const [source,expected] of [['8','008'],['12','012'],['0','000']]){
       enter(find('#amount'),source);
       assert(find('.block input').value===expected,'three-digit card');
@@ -52,7 +59,6 @@ window.addEventListener('load',()=>{
     }
     find('#restart').click();
     assert(find('.choice'),'restart');
-    assert(find('#angles').getAttribute('href')==='angles/','angle lab link');
     const dial=document.querySelector('#angles').contentDocument;
     const el=s=>dial.querySelector(s);
     const convert=(i,...args)=>{

@@ -16,6 +16,20 @@ nav{gap:6px}
 nav a,.tools button{padding:10px 15px;border-radius:10px;gap:8px;font-weight:600;font-size:15px}
 nav a:hover,.tools button:hover,.copy:hover{background:#eeeee7}
 nav a[aria-current]{background:var(--ink);color:white}
+#angles{white-space:nowrap;font-weight:600;font-size:15px;padding:9px 12px;border-radius:10px;background:#ffe7d8}
+#angles:hover{background:#ffcfb4}
+@media(max-width:1020px){
+  .bar{flex-wrap:wrap;height:auto;gap:12px;padding:12px 0}
+  nav{order:3;justify-content:space-between;width:100%}
+  #angles{margin-left:auto}
+}
+@media(max-width:460px){
+  .bar #angles{font-size:13px;padding:8px}
+  .bar .tools{gap:8px}
+}
+@media(max-width:385px){
+  .bar #angles{order:4;flex:1;text-align:center;margin:0}
+}
 .tools{gap:16px}
 .tools button{padding:7px 10px;font:600 14px var(--mono);border:1px solid #cccfc7}
 .git{display:flex}.git svg{width:25px;height:25px}
