@@ -11,7 +11,7 @@ const find=s=>doc().querySelector(s);
 const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
 function enter(input,x){
   input.value=x;
-  input.dispatchEvent(new Event('input'));
+  input.dispatchEvent(new Event('input',{bubbles:true}));
 }
 window.addEventListener('load',()=>{
   try{
@@ -55,35 +55,43 @@ window.addEventListener('load',()=>{
     assert(find('#angles').getAttribute('href')==='angles/','angle lab link');
     const dial=document.querySelector('#angles').contentDocument;
     const el=s=>dial.querySelector(s);
-    for(const [i,n] of [0,83333,125000,166667,250000,500000,1000000].entries()){
-      el('#presets').children[i].click();
-      assert(+el('#slider').value===n,'preset '+i);
-    }
-    assert(el('#value').textContent==='001 τ' && el('#degs').textContent==='360°','full turn');
-    assert(dial.documentElement.scrollWidth<=320,'angle lab overflow');
     const convert=(i,...args)=>{
       el('#modes').children[i].click();
       dial.querySelectorAll('#fields input').forEach((input,j)=>enter(input,args[j]));
-      el('#apply').click();
     };
-    convert(0,'008','012');
-    assert(el('#marker').textContent==='008 mτ · 012 µτ','block input');
-    convert(1,'pi/6');
-    assert(el('#marker').textContent==='≈ 083 mτ · 333 µτ' && el('#exact').textContent==='π/6','exact pi');
-    assert(el('.dial h2').innerText.includes('mτ'),'lowercase angular prefix');
-    assert(dial.defaultView.measurementLine().startsWith('Angle θ ≈ 083 mτ · 333 µτ | θ = 1/12 × 2π rad = π/6 rad'),'angular export');
-    convert(1,'3.14159');
-    assert(el('#rads').textContent==='3.14159' && el('#slider').value==='500000','decimal radians');
-    convert(1,'2*pi');
-    assert(el('#slider').value==='1000000','pi multiplication');
-    convert(1,'pi/0');
-    assert(el('#hint.error') && el('#slider').value==='1000000','invalid angle');
-    convert(2,'0.35982');
-    assert(el('#slider').value==='1000','rounding carry');
-    convert(2,'90');
-    assert(el('#exact').textContent==='π/2','quarter turn');
-    enter(el('#slider'),'500000');
-    assert(el('#exact').textContent==='π','slider');
+    for(const [i,n] of [1000000,100000000,1000000000,523598776,785398163,1047197551,1570796327,3141592654,6283185307].entries()){
+      el('#presets').children[i].click();
+      assert(+el('#slider').value===n,'preset '+i);
+    }
+    assert(el('#exact').textContent==='2π' && el('#degs').textContent==='360°','full turn');
+    assert(dial.documentElement.scrollWidth<=320,'angle lab overflow');
+    for(const [s,t] of [['0.004520','004 mrad · 520 µrad'],['0.0000185','018 µrad · 500 nrad'],['1.570796','001 rad · 570 mrad · 796 µrad'],['3.141593','003 rad · 141 mrad · 593 µrad'],['6.283185','006 rad · 283 mrad · 185 µrad']]){
+      convert(1,s);
+      assert(el('#canonical').textContent==='= '+t,'decimal '+s);
+    }
+    convert(0,'001','002','003','004');
+    assert(el('#rads').textContent==='1.002003004','integer input');
+    convert(1,'pi/2');
+    assert(el('#canonical').textContent==='≈ 001 rad · 570 mrad · 796 µrad · 327 nrad','π blocks');
+    assert(dial.defaultView.measurementLine().includes('θ = π/2 rad ≈ 1.570796326794897 rad | θ = 90°'),'export');
+    convert(1,'0.0004999999');
+    assert(el('#totals output').textContent==='0','no double rounding');
+    for(const invalid of ['1,5','pi/0','-1','1+2']){
+      convert(1,invalid);assert(el('#hint.error') && el('#copy').disabled,'invalid '+invalid);
+    }
+    convert(2,'450');
+    assert(el('#exact').textContent==='5π/2' && el('#sin').textContent==='1.000000000','multiple turns');
+    enter(el('#slider'),'0');
+    assert(el('#rads').textContent==='0','zero');
+    assert(el('#result').textContent==='001 rad' && el('#steps').textContent.includes('carry 1 rad'),'carry');
+    for(const [op,expected] of [['-','999 mrad · 999 µrad · 999 nrad'],['*','002 rad · 999 mrad · 999 µrad · 997 nrad']]){
+      el('#op').value=op;el('#example').click();
+      assert(el('#result').textContent===expected,'example '+op);
+    }
+    enter(el('#factor'),'-2');
+    assert(el('#result').textContent.startsWith('−(001 rad')&&el('#use').disabled,'negative result');
+    el('#range').value='µrad';el('#random').click();
+    assert(+el('#slider').value%1000===0 && +el('#slider').value<1000000,'random µrad');
     report.textContent='PASS';
   }catch(e){report.textContent='FAIL '+e.message}
 });
