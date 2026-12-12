@@ -59,42 +59,29 @@ window.addEventListener('load',()=>{
       el('#modes').children[i].click();
       dial.querySelectorAll('#fields input').forEach((input,j)=>enter(input,args[j]));
     };
-    const setHybrid=text=>{
-      el('#expression').value=text;
-      el('#hybridForm').requestSubmit();
-    };
-    assert(el('#headingLine').textContent==='090° + 500 m°' && el('#degs').textContent==='90.5°','initial heading');
-    for(let i=0;i<9;i++){
+    const direction=()=>el('#headingLine').textContent;
+    assert(direction()==='North toward East' && el('#degs').textContent==='90.5°','initial heading');
+    for(const [i,name] of ['North','East','South','West','Northeast','Southeast','Southwest','Northwest'].entries()){
       el('#headings').children[i].click();
-      assert(el('#degs').textContent==='90.5°','changing heading preserves angle');
-      el('#zero').click();
-      assert(el('#degs').textContent===i*45+'°','on axis '+i);
-      setHybrid('090° + 500 m°');
+      assert(direction()===name,'compass shortcut '+name);
     }
-    setHybrid('090° → 012 m° · 345 µ°');
-    assert(el('#degs').textContent==='90.012345°','right offset');
-    assert(dial.defaultView.measurementLine().includes('090° + 012 m° · 345 µ°'),'degree export');
-    setHybrid('0° - 001 n°');
-    assert(el('#degs').textContent==='359.999999999°','negative wrap');
+    convert(1,'89.999999999');
+    assert(direction()==='North toward West','west of north');
     el('#step').value='1';el('#right').click();
-    assert(el('#degs').textContent==='360°','nano carry');
-    el('#left').click();
-    assert(el('#degs').textContent==='359.999999999°','nano borrow');
-    setHybrid('090° ← 250 m°');
-    assert(el('#degs').textContent==='89.75°' && el('#direction').textContent.includes('counterclockwise'),'left offset');
-    setHybrid('360° ↷ 250 m°');
-    assert(el('#degs').textContent==='0.25°','positive wrap');
-    setHybrid('90° - 180°');
-    assert(el('#headingLine').textContent==='090° + 180°','half-turn');
-    for(const bad of ['+ 001 n° · 002 m°','22° + 1°','90° - 0,1','90° +','+alert(1)']){
-      setHybrid(bad);
-      assert(el('#hybridHelp.error'),'invalid offset '+bad);
-    }
+    assert(direction()==='North','north carry');
+    el('#right').click();
+    assert(direction()==='North toward East' && dial.defaultView.measurementLine().includes('Direction North toward East'),'compass export');
+    convert(1,'0');el('#left').click();
+    assert(el('#degs').textContent==='359.999999999°' && direction()==='West toward South','negative wrap');
+    el('#right').click();
+    assert(el('#degs').textContent==='360°' && direction()==='West','nano carry');
+    el('#right').click();
+    assert(direction()==='West toward North','positive wrap');
     for(const [i,n] of [0,30,45,60,90,120,180,270,360].entries()){
       el('#presets').children[i].click();
       assert(+el('#slider').value===n*1e9,'preset '+i);
     }
-    for(const [angle,x,y] of [[0,0,1],[90,1,0],[180,0,-1],[270,-1,0],[360,0,1]]){
+    for(const [angle,x,y] of [[0,-1,0],[90,0,1],[180,1,0],[270,0,-1],[360,-1,0]]){
       enter(el('#slider'),String(angle*1e9));
       const m=el('#dot').transform.baseVal.getItem(0).matrix;
       assert(Math.abs(m.e-160*x)<1e-5 && Math.abs(m.f+160*y)<1e-5,'clock dial '+angle);
