@@ -63,70 +63,58 @@ window.addEventListener('load',()=>{
       el('#expression').value=text;
       el('#hybridForm').requestSubmit();
     };
-    assert(el('#headingLine').textContent==='90° + π/6' && el('#degs').textContent==='120°','initial heading');
+    assert(el('#headingLine').textContent==='090° + 500 m°' && el('#degs').textContent==='90.5°','initial heading');
     for(let i=0;i<9;i++){
       el('#headings').children[i].click();
-      assert(el('#degs').textContent==='120°','reference change preserves θ');
+      assert(el('#degs').textContent==='90.5°','changing heading preserves angle');
       el('#zero').click();
       assert(el('#degs').textContent===i*45+'°','on axis '+i);
-      setHybrid('90° + pi/6');
+      setHybrid('090° + 500 m°');
     }
-    setHybrid('90° − π/6');
-    assert(el('#degs').textContent==='60°' && el('#exact').textContent==='π/3','right offset');
-    assert(dial.defaultView.measurementLine().includes('90° − π/6'),'hybrid export');
-    setHybrid('0° - pi/4');
-    assert(el('#degs').textContent==='315°' && el('#headingLine').textContent==='0° − π/4','negative wrap');
-    setHybrid('360° + 1/4');
-    assert(el('#degs').textContent==='45°','positive wrap');
-    setHybrid('90° - π');
-    assert(el('#headingLine').textContent==='90° + π','half-turn convention');
-    setHybrid('90° + 0.125*pi');
-    assert(el('#headingLine').textContent==='90° + π/8','decimal multiple');
-    setHybrid('90° - 0.0000185 rad');
-    assert(el('#offsetBlocks').textContent==='|Δ| = 018 µrad · 500 nrad','decimal offset');
-    const before=el('#canonical').textContent;
-    setHybrid('90° − 018 µrad · 500 nrad');
-    assert(before===el('#canonical').textContent && el('#direction').textContent.includes('Right'),'block offset');
-    setHybrid('0° + 999 nrad');
-    assert(el('#canonical').textContent==='= 999 nrad','fine offset');
-    for(const bad of ['90° + 1000 mrad','+ 001 nrad · 002 rad','45° + pi/0','22° + π/4','90° - 0,1','90° +','+alert(1)']){
+    setHybrid('090° → 012 m° · 345 µ°');
+    assert(el('#degs').textContent==='89.987655°','right offset');
+    assert(dial.defaultView.measurementLine().includes('090° − 012 m° · 345 µ°'),'degree export');
+    setHybrid('0° - 001 n°');
+    assert(el('#degs').textContent==='359.999999999°','negative wrap');
+    el('#step').value='1';el('#left').click();
+    assert(el('#degs').textContent==='360°','nano carry');
+    el('#right').click();
+    assert(el('#degs').textContent==='359.999999999°','nano borrow');
+    setHybrid('360° ← 250 m°');
+    assert(el('#degs').textContent==='0.25°','positive wrap');
+    setHybrid('90° - 180°');
+    assert(el('#headingLine').textContent==='090° + 180°','half-turn');
+    for(const bad of ['+ 001 n° · 002 m°','22° + 1°','90° - 0,1','90° +','+alert(1)']){
       setHybrid(bad);
-      assert(el('#hybridHelp.error'),'invalid hybrid '+bad);
+      assert(el('#hybridHelp.error'),'invalid offset '+bad);
     }
-    setHybrid('90° + pi/6');
-    for(const [i,n] of [1000000,100000000,1000000000,523598776,785398163,1047197551,1570796327,3141592654,6283185307].entries()){
+    for(const [i,n] of [0,30,45,60,90,120,180,270,360].entries()){
       el('#presets').children[i].click();
-      assert(+el('#slider').value===n,'preset '+i);
+      assert(+el('#slider').value===n*1e9,'preset '+i);
     }
-    assert(el('#exact').textContent==='2π' && el('#degs').textContent==='360°','full turn');
-    assert(dial.documentElement.scrollWidth<=320,'angle lab overflow');
-    for(const [s,t] of [['0.004520','004 mrad · 520 µrad'],['0.0000185','018 µrad · 500 nrad'],['1.570796','001 rad · 570 mrad · 796 µrad'],['3.141593','003 rad · 141 mrad · 593 µrad'],['6.283185','006 rad · 283 mrad · 185 µrad']]){
-      convert(1,s);
-      assert(el('#canonical').textContent==='= '+t,'decimal '+s);
-    }
+    assert(dial.documentElement.scrollWidth<=320,'degree lab overflow');
     convert(0,'001','002','003','004');
-    assert(el('#rads').textContent==='1.002003004','integer input');
-    convert(1,'pi/2');
-    assert(el('#canonical').textContent==='≈ 001 rad · 570 mrad · 796 µrad · 327 nrad','π blocks');
-    assert(dial.defaultView.measurementLine().includes('θ = π/2 rad ≈ 1.570796326794897 rad | θ = 90°'),'export');
-    convert(1,'0.0004999999');
+    assert(el('#degs').textContent==='1.002003004°','blocks');
+    convert(1,'89.987655');
+    assert(el('#canonical').textContent==='= 089° · 987 m° · 655 µ°','decimal');
+    convert(1,'0.000499999');
     assert(el('#totals output').textContent==='0','no double rounding');
-    for(const invalid of ['1,5','pi/0','-1','1+2']){
+    for(const invalid of ['1,5','pi/2','-1','1+2','0.0000000001']){
       convert(1,invalid);assert(el('#hint.error') && el('#copy').disabled,'invalid '+invalid);
     }
-    convert(2,'450');
-    assert(el('#exact').textContent==='5π/2' && el('#sin').textContent==='1.000000000','multiple turns');
+    convert(1,'450');
+    assert(el('#degs').textContent==='450°' && el('#slider').value==='90000000000','multiple turns');
     enter(el('#slider'),'0');
-    assert(el('#rads').textContent==='0','zero');
-    assert(el('#result').textContent==='001 rad' && el('#steps').textContent.includes('carry 1 rad'),'carry');
-    for(const [op,expected] of [['-','999 mrad · 999 µrad · 999 nrad'],['*','002 rad · 999 mrad · 999 µrad · 997 nrad']]){
+    assert(el('#degs').textContent==='0°','zero');
+    assert(el('#result').textContent==='001°' && el('#steps').textContent.includes('carry 1 °'),'carry');
+    for(const [op,expected] of [['-','999 m° · 999 µ° · 999 n°'],['*','002° · 999 m° · 999 µ° · 997 n°']]){
       el('#op').value=op;el('#example').click();
       assert(el('#result').textContent===expected,'example '+op);
     }
     enter(el('#factor'),'-2');
-    assert(el('#result').textContent.startsWith('−(001 rad')&&el('#use').disabled,'negative result');
-    el('#range').value='µrad';el('#random').click();
-    assert(+el('#slider').value%1000===0 && +el('#slider').value<1000000,'random µrad');
+    assert(el('#result').textContent.startsWith('−(001°')&&el('#use').disabled,'negative result');
+    el('#range').value='u';el('#random').click();
+    assert(+el('#slider').value%1000===0 && +el('#slider').value<1000000,'random microdegrees');
     report.textContent='PASS';
   }catch(e){report.textContent='FAIL '+e.message}
 });

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hybrid angle lab · Tau-1000</title>
-<meta name="description" content="Measure from a degree heading using a signed offset in π. Convert angles into three-digit radian, milliradian, microradian and nanoradian blocks. Practice exact carries and borrowing.">
+<title>Degree lab · Tau-1000</title>
+<meta name="description" content="Read angles in degrees, millidegrees, microdegrees and nanodegrees. Move left or right from a familiar heading and practice base-1000 arithmetic.">
 <style>
 /* The page needs no fonts, images, libraries or network requests. */
 :root{color-scheme:dark;--bg:#090e15;--card:#111a25;--field:#0b131e;--rule:#283646;--ink:#f1f5fb;--mute:#a5b6c8;--mint:#69f2ca;--amber:#ffab66;--blue:#8ebeff;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
@@ -151,6 +151,18 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 @media(max-width:860px){.hybrid{grid-template-columns:1fr;gap:16px}.hybrid .measure,.hybrid .controls{padding:0}#headingLine{font-size:32px}#headingLine.long{font-size:20px}}
 @media(max-width:390px){#hybridForm{display:grid;grid-template-columns:1fr}#expression{font-size:14px}}
 @media(max-width:510px){.hybrid{padding:14px}#headings{display:flex;flex-wrap:wrap}#headings button{flex:1 0 17%;font-size:13px}#hybridForm button{padding-inline:7px}#offsetBlocks,#direction{font-size:12px}#offsetExamples button{padding:4px 7px;font-size:12px}#offsetExamples button:last-child{margin-left:0}#headingLine.long{font-size:17px}}
+.equivalent{border-block:1px solid var(--rule);padding:11px 0}
+#degs{font:17px var(--mono);color:var(--mint);overflow-wrap:anywhere}
+.fine{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.fine>*{padding-inline:4px;font-size:13px}
+#left{color:var(--mint)}#right{color:var(--blue)}
+.trig{padding:0}.trig summary{color:var(--mute);font:13px system-ui}.trig .coords{margin-top:10px}
+#headingLine.long{font-size:clamp(17px,1.8vw,23px)}
+#headingLine span{white-space:nowrap}
+#orbit .math{font-size:17px}
+@media(max-width:510px){.fine>*{font-size:12px}#orbit .math{font-size:20px}#headingLine.long{font-size:17px}#degs{font-size:14px}.equivalent{flex-wrap:wrap}}
+.readout.long div:first-child{font-size:clamp(12px,1.35vw,15px);letter-spacing:-.06em;align-self:center}
+@media(max-width:510px){.readout.long div:first-child{font-size:3vw}.modes button{min-height:44px}}
 </style>
 </head>
 <body>
@@ -159,7 +171,7 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 <a class="back" href="../">← Back to the lab</a>
 </header>
 <main>
-<div class="intro row"><div><h1>Hybrid angle lab</h1><p>Choose a heading in degrees. Turn left (+) or right (−) by a fraction of π.</p></div><div class="formula">1 rad = 1 000 mrad<br> = 1 000 000 µrad <span>= 1 000 000 000 nrad</span></div></div>
+<div class="intro row"><div><h1>Degree lab</h1><p>Choose a starting direction, then turn left (+) or right (−).</p></div><div class="formula">1° = 1 000 m°<br>1 m° = 1 000 µ°<br>1 µ° = 1 000 n°</div></div>
 <!-- A reference change keeps the physical direction fixed. Submitting an
      expression instead changes the direction relative to the chosen heading. -->
 <section class="panel hybrid" aria-label="Hybrid notation">
@@ -172,23 +184,21 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 <div class="controls">
  <div id="headings" role="group" aria-label="Reference heading in degrees"></div>
  <form id="hybridForm">
-  <input id="expression" aria-label="Heading in degrees and signed offset in radians" autocomplete="off" spellcheck="false" maxlength="96" aria-describedby="hybridHelp" placeholder="90° + pi/6">
+  <input id="expression" aria-label="Heading and signed offset in degree blocks" autocomplete="off" spellcheck="false" maxlength="96" aria-describedby="hybridHelp" placeholder="090° + 500 m°">
   <button class="accent" type="submit">Set angle</button>
  </form>
  <div id="hybridHelp" class="note" role="status"></div>
  <div id="offsetExamples" role="group" aria-label="Offset examples">
-  <button data-example="+ pi/6">↶ +π/6</button>
-  <button data-example="- pi/6">↷ −π/6</button>
-  <button data-example="+ pi/1000">+π/1000</button>
-  <button data-example="- 018 µrad · 500 nrad">−018 µrad · 500 nrad</button>
+  <button data-example="+ 500 m°">↶ +500 m°</button>
+  <button data-example="- 250 m°">↷ −250 m°</button>
+  <button data-example="- 012 m° · 345 µ°">−012 m° · 345 µ°</button>
   <button data-example="+ 0" id="zero">On axis</button>
  </div>
 </div>
 </section>
 <div class="instrument panel">
 <section class="dial">
-<div class="row"><h2><span>01</span>Unit circle</h2><div class="key">1 rad arc</div></div>
-<!-- The outer scale is linear in milliradians. The inner labels use π. -->
+<div class="row"><h2><span>01</span>Degree dial</h2><div class="key">Reference</div></div>
 <svg id="orbit" viewBox="-266 -260 532 520" role="img" aria-label="Unit circle, measured counterclockwise from the right. Use the slider below for keyboard input.">
 <defs>
 <marker id="ccw" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5 0 5Z" fill="#69f2ca"/></marker>
@@ -201,7 +211,7 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 <circle r="80" fill="none" stroke="#344452" stroke-dasharray="3 5"/>
 <path d="M-183 0H183M0 -183V183" stroke="#5d7488"/>
 <path id="sector" fill="url(#wash)"/>
-<path id="reference" fill="none" stroke="#ffab66" stroke-width="5" stroke-linecap="round"/>
+
 <path id="sweep" fill="none" stroke="#69f2ca" stroke-width="4" stroke-linecap="round"/>
 <path id="guides" fill="none" stroke="#b1d1d9" stroke-dasharray="4 4"/>
 <path id="cosline" stroke="#8ebeff" stroke-width="3"/>
@@ -214,9 +224,10 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 <g id="ticks"></g>
 <g id="dot"><circle r="18" fill="#69f2ca" opacity=".18"/><circle r="9" stroke="#e8fff9" stroke-width="2" fill="#32d6aa"/></g>
 </svg>
-<div class="coords"><div><span>x = cos θ</span><b id="cos"></b></div><div><span>y = sin θ</span><b id="sin"></b></div></div>
-<div class="track"><input id="slider" type="range" min="0" max="6283185307" step="1" aria-label="Position on one turn in nanoradians"><div class="row"><span>0</span><span id="position"></span><span>2π</span></div></div>
-<div class="note"><span class="axisKey">H</span> marks the heading. The inner arrow shows the signed offset. Outer ticks are 10 mrad apart. Select a scale label for an exact angle.</div>
+<div class="track"><input id="slider" type="range" min="0" max="360000000000" step="1" aria-label="Angle in nanodegrees"><div class="row"><span>0°</span><span id="position"></span><span>360°</span></div></div>
+<div class="fine"><select id="step" aria-label="Fine adjustment step"><option value="1000000000">1°</option><option value="1000000" selected>1 m°</option><option value="1000">1 µ°</option><option value="1">1 n°</option></select><button id="left">↶ Left +</button><button id="right">Right − ↷</button></div>
+<div class="note">Drag the point or tap a degree label. Use the buttons to move one step at a time.</div>
+<details class="trig"><summary>Coordinates on the circle</summary><div class="coords"><div><span>x = cos θ</span><b id="cos"></b></div><div><span>y = sin θ</span><b id="sin"></b></div></div></details>
 </section>
 <section class="console">
 <div><div class="row"><h2><span>02</span>Angle blocks</h2><button id="copy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M4 13H2V2h10v2"/></svg><span>Copy measure</span></button></div>
@@ -224,17 +235,13 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 <div id="canonical"></div>
 <input id="fallback" hidden readonly aria-label="Copy this measurement manually">
 </div>
-<div class="values">
-<div><div class="label">Radians</div><output id="rads"></output></div>
-<div><div class="label"><span style="text-transform:none">π</span> form</div><output id="exact"></output></div>
-<div><div class="label">Degrees</div><output id="degs"></output></div>
-</div>
+<div class="row equivalent"><span class="label">Decimal degrees</span><output id="degs"></output></div>
 <div class="editor">
-<div class="modes" id="modes"><button aria-pressed="true">Blocks</button><button aria-pressed="false">Rad / π</button><button aria-pressed="false">Degrees</button></div>
+<div class="modes" id="modes"><button aria-pressed="true">Degree blocks</button><button aria-pressed="false">Decimal degrees</button></div>
 <div id="fields"></div><div id="hint" class="note" role="status"></div>
 </div>
 <div><div class="row"><h3>Presets</h3></div><div id="presets"></div>
-<div class="flex"><select id="range" aria-label="Random angle range"><option value="turn">Full turn · 0 to 2π</option><option value="mrad">1–999 mrad</option><option value="µrad">1–999 µrad</option></select>
+<div class="flex"><select id="range" aria-label="Random angle range"><option value="turn">Full turn · 0° to 360°</option><option value="m">1–999 m°</option><option value="u">1–999 µ°</option><option value="n">1–999 n°</option></select>
 <button id="random"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h3c4 0 6 10 10 10h3m-3-3 3 3-3 3M2 15h3c4 0 6-10 10-10h3m-3-3 3 3-3 3"/></svg>Random</button></div></div>
 <div class="editor"><h3>Integer totals · nearest unit</h3>
 <div class="totals" id="totals"></div>
@@ -249,7 +256,7 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 <div class="row"><select id="op" aria-label="Operation"><option value="+">+ Add</option><option value="-">− Subtract</option><option value="*">× Integer</option></select><button id="example">Example</button></div>
 <div id="second"><h3>Angle B</h3><div id="b" class="entries"></div></div>
 <label id="scalar" class="labeled" hidden>Signed integer multiplier<input id="factor" value="3" maxlength="10" inputmode="text"></label>
-<p class="note">Use the displayed blocks to calculate exactly to the nanoradian. The result keeps all turns.</p>
+<p class="note">Use the displayed blocks to calculate exactly to the nanodegree. The result keeps all turns.</p>
 </div>
 <div>
 <h3>Result</h3>
@@ -259,81 +266,46 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 </div></div>
 </section>
 <details open>
-<summary>Reading the instrument</summary>
-<p>The heading H is measured counterclockwise from the positive x-axis. Changing H keeps the measured angle fixed. Use <strong>On axis</strong> to move the point to H. Left and right are relative to the selected heading.</p>
-<p>The shorthand <code>90° + π/6</code> means <code>θ ≡ (90/180)π + π/6 = 2π/3 rad</code> modulo one turn. Going right instead gives <code>90° − π/6 = 60°</code>. The offset is reduced to (−π, π], choosing +π for opposite directions. A wrap through 0° changes no direction.</p>
-<p>Enter a signed offset on its own to keep the current heading. For example, <code>−018 µrad · 500 nrad</code> moves clockwise from the reference axis by 18 500 nrad. Use the middle dot between blocks and a decimal point for decimal inputs.</p>
-<p>The hybrid line gives the direction within one turn. The four blocks below give the absolute angle. The line marked |Δ| gives the magnitude of the offset alone. A finite decimal radian input generally requires an approximate coefficient of π.</p>
-<p>One radian is the angle subtended by an arc as long as the radius. A complete turn is 2π rad, or about 6 283.185307 mrad. The dial shows the position within a turn. The converter keeps the entire angle. Its rad field accepts up to nine whole digits. Larger readings split into groups of 1 000 rad (krad) and 1 000 000 rad (Mrad).</p>
-<p>Each block contains three digits. For instance, 0.004520 rad is <code>004 mrad · 520 µrad</code>. Zero blocks are omitted in the compact line. A carry moves one place to the left for each thousand units. A borrow moves one unit to the right as a thousand.</p>
-<p>For angles between two nanoradians, the display rounds to the nearest nanoradian, with ties rounded up. Decimal readings are rounded for display. A decimal radian input generally has no exact rational multiple of π, so the π column shows an approximation.</p>
+<summary>How to read degree blocks</summary>
+<p>Start at <code>090°</code>, pointing up. Turn left by <code>500 m°</code> to reach <code>090° · 500 m°</code> (90.5°). Turn right from the same heading by <code>250 m°</code> to reach <code>089° · 750 m°</code> (89.75°).</p>
+<p>Here ° means degree, m° millidegree, µ° microdegree and n° nanodegree. These are the notation conventions of this lab. Each block holds three digits. A thousand units carry into one unit on the left.</p>
+<p>Zero degrees points right. The dashed line marks your reference. Choosing another heading keeps the point fixed. Use <strong>On axis</strong> to move to that heading. The shortest offset is shown, with +180° for an exact half turn.</p>
+<p>The dial shows one turn. Decimal input accepts up to nine fractional digits. The degree field can hold multiple turns. The compact line omits zero blocks, and the calculator keeps every whole degree.</p>
 </details>
 </main>
 <footer><span>© 2026 Ivan Bešević</span><a href="https://doi.org/10.5281/zenodo.25119601">Tau-1000 preprint ↗</a></footer>
 <script>
 'use strict';
-// Exact decimal input and arithmetic. Only the SVG and trigonometry use floats.
-// π is kept as a symbolic rational multiple for the π and degree fields.
-// 60 decimal places provide guard digits for the integer conversions.
+// All stored measurements, offsets and sums are exact integers in n°.
+// Floating point is only used for the drawing and coordinates.
 const $=id=>document.getElementById(id);
-const D=10n**60n, P=3141592653589793238462643383279502884197169399375105820974944n;
-const N=1000000000n, FULL=2*Math.PI, END=6283185307n, MAX=1000000000n*N-1n;
-const units=['rad','mrad','µrad','nrad'];
-const labels=['nrad','µrad','mrad','rad','krad','Mrad','Grad','Trad','Prad','Erad'];
-const pad=x=>String(x).padStart(3,'0');
-const round=(a,b)=>(2n*a+b)/(2n*b);
+const N=1000000000n, END=360n*N, MAX=1000000000n*N-1n, FULL=2*Math.PI;
+const units=['°','m°','µ°','n°'],labels=units.slice().reverse();
+const pad=n=>String(n).padStart(3,'0');
 const group=x=>String(x).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f');
-function gcd(a,b){while(b)[a,b]=[b,a%b];return a}
-function decimal(a,b,places=12){
- const k=10n**BigInt(places),n=round(a*k,b);
- const s=String(n%k).padStart(places,'0').replace(/0+$/,'');
- return String(n/k)+(s?'.'+s:'');
+const decimal=n=>String(n/N)+('.'+String(n%N).padStart(9,'0')).replace(/0+$/,'').replace(/\.$/,'');
+function parse(s){
+ const m=s.trim().match(/^(\d{1,9}(?:\.\d{0,9})?|\.\d{1,9})\s*°?$/);
+ if(!m)throw Error('Use a decimal point and up to nine digits on each side.');
+ const [w,f='']=m[1].split('.');
+ return BigInt(w||0)*N+BigInt(f.padEnd(9,'0'));
 }
-function piText(a,b){
- if(!a)return '0';
- const g=gcd(a,b);a/=g;b/=g;
- return (a===1n?'':String(a))+'π'+(b===1n?'':'/'+b);
-}
-// q/d radians. For rational multiples of π preserve the exact coefficient.
-function angle(q,d,pi=null){
- if(d<=0n||q<0n)throw Error('Use a nonnegative angle and a positive denominator.');
- const n=round(q*N,d);
- if(n>MAX)throw Error('Enter an angle below 1 000 000 000 rad.');
- const symbolic=pi!==null&&q!==0n;
- const rad=decimal(q,d,15);
- const deg=symbolic?decimal(180n*pi[0],pi[1]):decimal(q*180n*D,d*P,12);
- const exact=symbolic?piText(...pi):q?'≈ '+decimal(q*D,d*P,q*10000n<d?14:9)+'π':'0';
- // Work modulo one turn before converting to binary64, even for large angles.
- const mod=q*D%(2n*P*d);
- const pos=q&&!mod?FULL:Number(mod)/Number(d*D);
- return {q,d,n,rad,deg,exact,symbolic,pos,rounded:symbolic||q*N%d!==0n};
-}
-const fromN=n=>angle(n,N);
-const fromPi=(a,b)=>angle(a*P,b*D,[a,b]);
-function parse(s,mode){
- s=s.trim();
- // This grammar accepts pi/2, 2*pi, 3π/4, etc. Never evaluate arbitrary code.
- const p=s.match(/^(?:(\d{1,12})\s*\*?\s*)?(?:pi|π)(?:\s*\/\s*(\d{1,12}))?$/i);
- if(p&&mode===1)return fromPi(BigInt(p[1]||1),BigInt(p[2]||1));
- if(!/^(?:\d{1,12}(?:\.\d{0,12})?|\.\d{1,12})$/.test(s))
-  throw Error('Use a decimal point and up to 12 decimal places.'+(mode===1?' Try pi/4 or 2*pi.':''));
- const [w,f='']=s.split('.'),a=BigInt(w+f),b=10n**BigInt(f.length);
- return mode===1?angle(a,b):fromPi(a,180n*b);
-}
-function blocks(n){
- const parts=[];
- do{parts.push(n%1000n);n/=1000n}while(n>0n);
- while(parts.length<4)parts.push(0n);
- return parts;
-}
+function blocks(n){return [n%1000n,n/1000n%1000n,n/1000000n%1000n,n/N]}
+function term(v,i){return (v>999n?group(v):pad(v))+(i===3?'':' ')+labels[i]}
 function compact(n){
  const sign=n<0n?'−':'';
- const terms=blocks(n<0n?-n:n).map((v,i)=>v?pad(v)+' '+labels[i]:'').filter(Boolean).reverse();
- const body=terms.join(' · ')||'000 rad';
+ const terms=blocks(n<0n?-n:n).map((v,i)=>v?term(v,i):'').filter(Boolean).reverse();
+ const body=terms.join(' · ')||'000°';
  return sign&&terms.length>1?'−('+body+')':sign+body;
 }
+// Preserve a positive full turn at the shared 0° / 360° endpoint.
+function wrap(n){const p=(n%END+END)%END;return !p&&n>0n?END:p}
+function fromN(n){
+ if(n<0n||n>MAX)throw Error('Use 0 to 999 999 999 whole degrees.');
+ return {n,deg:decimal(n),pos:Number(wrap(n))/Number(END)*FULL};
+}
 function writeBlocks(el,n){
- // rad is a raw count for multi-turn input. Output splits thousands into SI groups.
+ // Whole degrees remain a raw count for inputs over 999°.
  const digits=[n/N,n/1000000n%1000n,n/1000n%1000n,n%1000n];
  el.querySelectorAll('input').forEach((input,i)=>input.value=pad(digits[i]));
 }
@@ -345,112 +317,74 @@ function readBlocks(el){
  let n=0n;
  for(const [i,input] of Array.from(el.querySelectorAll('input')).entries()){
   if(!/^\d{1,9}$/.test(input.value)||(i&&input.value.length>3))
-   throw Error('Enter whole rad and three-digit subdivisions from 000 to 999.');
+   throw Error('Enter whole degrees and three-digit subdivisions from 000 to 999.');
   n=1000n*n+BigInt(input.value);
  }
  return n;
 }
-// Generate the scale once. One minor tick every 10 mrad, one major tick per radian.
+// One tick per degree, with clickable labels every 15 degrees.
 const references=[];
 const xy=(t,r)=>[r*Math.cos(t),-r*Math.sin(t)];
 const arc=(t,r)=>t>=FULL?'M'+r+' 0A'+r+' '+r+' 0 1 0 '+(-r)+' 0A'+r+' '+r+' 0 1 0 '+r+' 0':
  'M'+r+' 0A'+r+' '+r+' 0 '+(t>Math.PI?1:0)+' 0 '+xy(t,r);
 function scale(){
  let s='';
- for(let i=0;i<=6280;i+=10){
-  const major=i%1000===0,mid=i%100===0,t=i/1000;
-  s+='<path d="M'+xy(t,major?172:mid?180:190)+'L'+xy(t,198)+'" stroke="'+(major?'#ffab66':mid?'#a1bcc5':'#4a6678')+'" stroke-width="'+(major?2.5:mid?1.5:.7)+'"/>';
-  if(major&&i){
-   const [x,y]=xy(t,225);
-   const key=references.push(fromN(BigInt(i)*1000000n))-1;
-   s+='<text data-key="'+key+'" x="'+x+'" y="'+y+'" class="major">'+i+'</text>';
+ for(let i=0;i<360;i++){
+  const t=i*FULL/360,major=i%15===0;
+  s+='<path d="M'+xy(t,major?172:i%5?191:182)+'L'+xy(t,198)+'" stroke="'+(major?'#b4d2df':'#517386')+'" stroke-width="'+(major?2:1)+'"/>';
+  if(major){
+   const [x,y]=xy(t,231),key=references.push(fromN(BigInt(i)*N))-1;
+   s+='<text x="'+x+'" y="'+(i?y:-12)+'" data-key="'+key+'" class="math'+(i%90?'':' major')+'">'+i+'°</text>';
   }
  }
- const endKey=references.push(fromN(6283000000n),fromN(0n))-1;
- s+='<text data-key="'+(endKey-1)+'" x="226" y="-10">6283</text><text data-key="'+endKey+'" x="226" y="12">000</text>';
- for(const [k,txt] of [[0,'0'],[1/6,'π/6'],[1/4,'π/4'],[1/3,'π/3'],[1/2,'π/2'],[1,'π'],[1.5,'3π/2'],[2,'2π']]){
-  const t=k*Math.PI,[x,y]=xy(t,130);
-  const dy=k===0?-14:k===2?14:k===1?-13:0;
-  s+='<path d="M'+xy(t,151)+'L'+xy(t,159)+'" stroke="#badacd" stroke-width="2"/>';
-  const key=references.push(fromPi(BigInt(Math.round(k*12)),12n))-1;
-  s+='<text data-key="'+key+'" class="math" x="'+x+'" y="'+(y+dy)+'">'+txt+'</text>';
- }
- $('ticks').innerHTML=s;
- $('reference').setAttribute('d',arc(1,168));
+ const end=references.push(fromN(END))-1;
+ $('ticks').innerHTML=s+'<text class="math" data-key="'+end+'" x="231" y="13">360°</text>';
 }
-// Angles are stored in radians. A heading H contributes Hπ/180 radians.
-// Use integer reduction before any floating-point conversion, including at the seam.
 const headings=[0,45,90,135,180,225,270,315,360];
 let heading=90,displayExpression='';
 function offset(a,h){
- // a.q * D / (a.d * P) is the angle in units of π.
- const den=180n*a.d*P,period=2n*den;
- let num=(180n*a.q*D-BigInt(h)*a.d*P)%period;
- if(num>den)num-=period;
- if(num<=-den)num+=period; // Unique shortest offset in (−π, π].
- const mag=num<0n?-num:num,sign=num<0n?'−':'+';
- const exact=a.symbolic||a.q===0n;
- const coeff=decimal(mag,den,15);
- const term=exact?piText(mag,den):(coeff==='0'?'0':coeff+'π');
- const n=round(mag*P*N,den*D);
- const rounded=mag!==0n&&((mag*P*N)%(den*D)!==0n);
- const theta=Number(num)/Number(den)*Math.PI;
- return {term,sign,n,rounded,theta,exact,neutral:!num,
-  text:(exact?'':'≈ ')+h+'° '+sign+' '+term};
+ let n=(a.n-BigInt(h)*N)%END;
+ if(n>END/2n)n-=END;
+ if(n<=-END/2n)n+=END;
+ const sign=n<0n?'−':'+',mag=n<0n?-n:n;
+ const value=compact(mag);
+ return {term:value,sign,neutral:!n,theta:Number(n)/Number(END)*FULL,
+  text:pad(h)+'°'+(n?' '+sign+' '+value:'')};
 }
-// Parse a coefficient without eval. A bare 1/6 is shorthand for π/6.
-// Explicit decimal radians are accepted with the rad suffix.
-function blockOffset(part){
- // Strict descending unit order prevents duplicate blocks and mixed signs.
+// The sign applies to the whole ordered sequence of blocks.
+function blockOffset(s){
+ s=s.replaceAll('μ','µ').replaceAll('u°','µ°');
+ if(/^[\d.]+\s*°?$/.test(s))return parse(s);
  let n=0n,prev=-1;
- for(const chunk of part.split('·')){
-  const m=chunk.trim().match(/^(\d{1,3})\s*(rad|mrad|µrad|nrad)$/);
-  if(!m||units.indexOf(m[2])<=prev)throw Error('Use 000–999 blocks in order, e.g. 018 µrad · 500 nrad.');
+ for(const chunk of s.split('·')){
+  const m=chunk.trim().match(/^(\d{1,3})\s*([mµn]?°)$/);
+  if(!m||units.indexOf(m[2])<=prev)throw Error('Use 000–999 blocks in order, e.g. 012 m° · 345 µ°.');
   prev=units.indexOf(m[2]);n+=BigInt(m[1])*1000n**BigInt(3-prev);
  }
- return decimal(n,N,9)+' rad';
+ return n;
 }
 function hybridInput(raw,h){
- const text=raw.trim().replaceAll('−','-').replace(/pi/gi,'π');
- const match=text.match(/^(?:(\d{1,3})\s*°\s*)?([+-]?)\s*(.*?)$/);
- if(!match)throw Error('Use a heading and a signed offset, e.g. 90° + π/6.');
- const [,head,op,source]=match;
- if(head!==undefined){
-  h=Number(head);
+ const s=raw.trim().replaceAll('−','-').replace(/[←↶]/g,'+').replace(/[→↷]/g,'-');
+ const m=s.match(/^(\d{1,3})\s*°\s*(?:([+-])\s*(.+))?$/);
+ if(m){
+  h=Number(m[1]);
   if(!headings.includes(h))throw Error('Choose a heading from 0° to 360° in steps of 45°.');
-  if(source&&!op)throw Error('Place + or − between the heading and offset.');
  }
- if(!source&&(head===undefined||op))throw Error('Enter an offset, for example +π/6.');
- let part=(source||'0').replaceAll('μ','µ').replace(/\burad\b/g,'µrad');
- if(part.includes('·')||/(?:m|µ|n)rad$/.test(part))part=blockOffset(part);
- const rad=part.match(/^(\d{1,9}(?:\.\d{1,15})?|\.\d{1,15})\s*rad$/i);
- const ratio=part.match(/^(?:(\d{1,20}(?:\.\d{1,15})?|\.\d{1,15})\s*\*?\s*)?(π)?(?:\s*\/\s*(\d{1,20}))?$/);
- if(!rad&&(!ratio||(!ratio[1]&&!ratio[2])||(/\*/.test(part)&&!ratio[2])))
-  throw Error('Try 90° − π/6, +0.125π or −0.01 rad. Use a decimal point.');
- const [w,f='']=(rad?rad[1]:ratio[1]||'1').split('.');
- const mul=BigInt(w+f)*(op==='-'?-1n:1n);
- const divisor=10n**BigInt(f.length)*(rad?1n:BigInt(ratio[3]||1));
- if(!divisor)throw Error('The denominator must be positive.');
- const unit=rad?P:1n;
- const base=180n*divisor*unit;
- let value=BigInt(h)*divisor*unit+180n*mul*(rad?D:1n);
- const positive=value>0n;
- value=((value%(2n*base))+2n*base)%(2n*base);
- if(!value&&positive)value=2n*base;
- const a=rad&&mul!==0n?angle(value*P,base*D):fromPi(value,base);
- return {h,a};
+ const rest=m?m[3]||'0':s.replace(/^[+-]\s*/,'');
+ const sign=(m?m[2]:s[0])==='-'?-1n:1n;
+ return {h,a:fromN(wrap(BigInt(h)*N+sign*blockOffset(rest)))};
 }
-const help='Try 90° + pi/6 or −018 µrad · 500 nrad. A plain fraction multiplies π.';
+const help='Try 090° + 500 m° or −012 m° · 345 µ°. You can also use ← and →.';
 function hybridView(a){
  const o=offset(a,heading);
  const line=$('headingLine');
- line.innerHTML=(o.exact?'':'≈ ')+'<b>'+heading+'°</b> <i>'+o.sign+'</i> '+o.term;
+ line.innerHTML='<b>'+pad(heading)+'°</b>'+(o.neutral?'':' <i>'+o.sign+'</i> '+o.term.split(' · ').map(t=>'<span>'+t+'</span>').join(' · '));
  line.classList.toggle('long',o.text.length>17);
  $('bearing').textContent=a.deg+'°';
  $('direction').textContent=o.neutral?'On the reference axis':o.sign==='+'?'↶ Left · counterclockwise':'↷ Right · clockwise';
- $('offsetBlocks').textContent='|Δ| '+(o.rounded?'≈ ':'= ')+compact(o.n);
+ $('offsetBlocks').textContent='Result  '+compact(a.n);
  for(const b of $('headings').children)b.setAttribute('aria-pressed',String(Number(b.value)===heading));
- displayExpression=o.text.replace(/^≈ /,'');
+ displayExpression=o.text;
  $('expression').value=displayExpression;
  $('hybridHelp').textContent=help;
  $('hybridHelp').classList.remove('error');
@@ -471,11 +405,6 @@ function applyHybrid(text){
  try{
   const {h,a}=hybridInput(text,heading);
   heading=h;render(a);
-  // Preserve the original precision and units of an explicit radian offset.
-  if(/rad$/i.test(text.trim())){
-   displayExpression=text.includes('°')?text.trim():h+'° '+(/^[+−-]/.test(text.trim())?'':'+ ')+text.trim();
-   $('expression').value=displayExpression;
-  }
  }catch(e){
   $('hybridHelp').textContent=e.message;
   $('hybridHelp').classList.add('error');
@@ -489,7 +418,7 @@ for(const h of headings){
 }
 $('hybridForm').onsubmit=e=>{
  e.preventDefault();
- // Reapplying an unchanged approximate form must not introduce drift.
+ // Keep the full turn count when resubmitting the displayed direction.
  if($('expression').value===displayExpression){render(current);return}
  applyHybrid($('expression').value);
 };
@@ -508,26 +437,26 @@ function draw(t){
  $('theta').style.visibility=t<.55?'hidden':'visible';
  const coord=v=>Number(v.toFixed(9)).toFixed(9);
  $('cos').textContent=coord(Math.cos(t));$('sin').textContent=coord(Math.sin(t));
- $('slider').value=t===FULL?String(END):String(Math.round(t*1e9));
- $('position').textContent=t===FULL?'2π rad':Number(t.toFixed(9))+' rad';
+ $('slider').value=String(wrap(current.n));
+ $('position').textContent=decimal(wrap(current.n))+'°';
  $('slider').setAttribute('aria-valuetext',$('position').textContent);
 }
-const presets=[['1 mrad','0.001'],['100 mrad','0.1'],['1 rad','1'],['π/6','pi/6'],['π/4','pi/4'],['π/3','pi/3'],['π/2','pi/2'],['π','pi'],['2π','2*pi']];
-const tips=['Enter whole blocks. The display updates as you type.','Use a decimal point or write pi/2, 3π/4 or 2*pi.','Enter nonnegative degrees, for example 22.5.'];
-let current=fromPi(2n,3n),mode=0;
+const presets=[0,30,45,60,90,120,180,270,360];
+const tips=['Each step to the right divides a degree block by 1 000.','Use a decimal point, e.g. 89.987655.'];
+let current=fromN(90500000000n),mode=0;
 function fields(){
  Array.from($('modes').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));
  if(!mode)makeBlocks($('fields'),'Angle');
  else{
   $('fields').className='single';
-  $('fields').innerHTML='<input aria-label="'+(mode===1?'Radians or π':'Degrees')+'" inputmode="'+(mode===1?'text':'decimal')+'" maxlength="32" autocomplete="off"><span>'+(mode===1?'rad':'°')+'</span>';
+  $('fields').innerHTML='<input aria-label="Decimal degrees" inputmode="decimal" maxlength="20" autocomplete="off"><span>°</span>';
  }
  sync();
 }
 function sync(){
  const el=$('fields');
  if(!mode)writeBlocks(el,current.n);
- else el.querySelector('input').value=mode===2?current.deg:(current.symbolic?current.exact:current.rad);
+ else el.querySelector('input').value=current.deg;
  $('hint').textContent=tips[mode];$('hint').classList.remove('error');
  $('copy').disabled=false;$('load').disabled=false;
 }
@@ -536,34 +465,32 @@ function render(a,manual=false){
  const parts=blocks(a.n);
  $('value').style.gridTemplateColumns='repeat('+parts.length+', minmax(0,1fr))';
  $('value').innerHTML=parts.map((v,i)=>'<div>'+pad(v)+'<small>'+labels[i]+'</small></div>').reverse().join('');
- $('value').classList.toggle('long',parts.length>4);
- $('canonical').replaceChildren(document.createTextNode(a.rounded?'≈ ':'= '));
+ $('value').classList.toggle('long',a.n>=1000n*N);
+ $('canonical').replaceChildren(document.createTextNode('= '));
  for(const [i,term] of compact(a.n).split(' · ').entries()){
   if(i)$('canonical').append(' · ');
   const span=document.createElement('span');span.textContent=term;span.style.whiteSpace='nowrap';
   $('canonical').append(span);
  }
- $('rads').textContent=a.rad;
  $('degs').textContent=a.deg+'°';
- $('exact').textContent=a.exact;
  $('totals').innerHTML=units.slice(1).map((u,i)=>{
-  const raw=a.q*1000n**BigInt(i+1),approx=a.symbolic||raw%a.d!==0n;
-  return '<div><span>'+u+(approx?' <b>≈</b>':'')+'</span><output>'+group(round(raw,a.d))+'</output></div>';
+  const unit=1000n**BigInt(2-i);
+  return '<div><span>'+u+(a.n%unit?' <b>≈</b>':'')+'</span><output>'+group((a.n+unit/2n)/unit)+'</output></div>';
  }).join('');
  draw(a.pos);hybridView(a);
- for(const b of $('presets').children)b.setAttribute('aria-pressed',String(b.dataset.rad===a.rad));
+ for(const b of $('presets').children)b.setAttribute('aria-pressed',String(b.dataset.deg===a.deg));
  $('fallback').hidden=true;
  if(!manual)sync();
 }
-for(const [title,expression] of presets){
- const b=document.createElement('button'),a=parse(expression,1);
- b.textContent=title;b.dataset.rad=a.rad;b.onclick=()=>render(a);
+for(const d of presets){
+ const b=document.createElement('button');
+ b.textContent=d+'°';b.dataset.deg=d;b.onclick=()=>render(fromN(BigInt(d)*N));
  $('presets').append(b);
 }
 Array.from($('modes').children).forEach((btn,i)=>btn.onclick=()=>{mode=i;fields()});
 $('fields').oninput=()=>{
  try{
-  const a=mode?parse($('fields').querySelector('input').value,mode):fromN(readBlocks($('fields')));
+  const a=mode?fromN(parse($('fields').querySelector('input').value)):fromN(readBlocks($('fields')));
   render(a,true);
   $('hint').textContent=tips[mode];$('hint').classList.remove('error');
   $('copy').disabled=false;$('load').disabled=false;
@@ -575,14 +502,19 @@ $('fields').oninput=()=>{
 $('fields').onfocusout=e=>{
  if(!mode&&/^\d{1,3}$/.test(e.target.value))e.target.value=pad(e.target.value);
 };
-function dialValue(n){return n===END?fromPi(2n,1n):fromN(n)}
-$('slider').oninput=e=>render(dialValue(BigInt(e.target.value)));
+$('slider').oninput=e=>render(fromN(BigInt(e.target.value)));
 $('random').onclick=()=>{
  const r=$('range').value;
  const n=r==='turn'?BigInt(Math.floor(Math.random()*(Number(END)+1))):
-   BigInt(1+Math.floor(Math.random()*999))*(r==='mrad'?1000000n:1000n);
- render(dialValue(n));
+   BigInt(1+Math.floor(Math.random()*999))*({m:1000000n,u:1000n,n:1n}[r]);
+ render(fromN(n));
 };
+function move(sign){
+ const n=current.n+sign*BigInt($('step').value);
+ render(fromN(n<0n||n>MAX?wrap(n):n));
+}
+$('left').onclick=()=>move(1n);
+$('right').onclick=()=>move(-1n);
 // Convert pointer coordinates through the actual SVG transform, including on mobile.
 const svg=$('orbit');
 let drag=null;
@@ -591,7 +523,7 @@ function position(e){
  if(Math.hypot(p.x,p.y)<12)return;
  let t=Math.atan2(-p.y,p.x);if(t<0)t+=FULL;
  if(p.x>0&&Math.abs(p.y)<.4)t=current.pos>5.9?FULL:0;
- render(dialValue(BigInt(Math.round(t*1e9))));
+ render(fromN(BigInt(Math.round(t/FULL*Number(END)))));
 }
 svg.onpointerdown=e=>{
  if(drag!==null||e.button!==0)return;
@@ -616,7 +548,7 @@ function arithmetic(a,b,op){
   const left=x[i]||0n,right=y[i]||0n;
   const raw=(multiply?left*factor:subtract?left-right:left+right)+carry;
   // JavaScript % can be negative. Euclidean remainder keeps the digit in 000…999.
-  const digit=(raw%1000n+1000n)%1000n;
+  const digit=i===3?raw:(raw%1000n+1000n)%1000n;
   const out=(raw-digit)/1000n;
   const calc=pad(left)+(multiply?' × '+factor:subtract?' − '+pad(right):' + '+pad(right))+
    (carry<0n?' − 1':carry?' + '+carry:'');
@@ -641,7 +573,7 @@ function calculate(){
   $('result').textContent=compact(result);
   $('steps').innerHTML=r.steps.join('');
   $('use').disabled=result<0n||result>MAX;
-  if($('use').disabled)$('steps').insertAdjacentHTML('beforeend','<p>The converter accepts nonnegative results below 1 000 000 000 rad.</p>');
+  if($('use').disabled)$('steps').insertAdjacentHTML('beforeend','<p>The converter accepts nonnegative results below 1 000 000 000 degrees.</p>');
  }catch(err){
   $('result').textContent=err.message;$('steps').replaceChildren();$('use').disabled=true;
  }
@@ -661,9 +593,7 @@ $('use').onclick=()=>{
 // One plain-text record, with a manual fallback for file:// or denied clipboard access.
 function measurementLine(){
  const a=current;
- const degExact=!a.q||a.symbolic&&(180n*a.q*D*10n**12n)%(a.d*P)===0n;
- return 'Direction '+offset(a,heading).text+' | θ '+(a.rounded?'≈ ':'= ')+compact(a.n)+' | θ = '+
-  (a.symbolic?a.exact+' rad ≈ ':'')+a.rad+' rad | θ '+(degExact?'= ':'≈ ')+a.deg+'°';
+ return 'Direction '+offset(a,heading).text+' | Angle '+compact(a.n)+' = '+a.deg+'°';
 }
 let reset;
 $('copy').onclick=async()=>{
