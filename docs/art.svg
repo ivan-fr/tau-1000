@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 156">
+<defs>
+<g id="cube" stroke="#1b2624" stroke-width="2.2" stroke-linejoin="round">
+<path fill="currentColor" d="m0 22 40-22 40 22v46L40 90 0 68Z"/>
+<path fill="#fff" fill-opacity=".29" d="M0 22 40 0l40 22-40 22Z"/>
+<path fill="#231931" fill-opacity=".1" d="M40 44 80 22v46L40 90Z"/>
+<path d="M0 22 40 44 80 22M40 44V90" fill="none"/>
+</g></defs>
+<g stroke="#24302c" stroke-width="1.5" fill="none">
+<path d="m5 79 82-45 117 65 76-42m-242 61 54 29L310 29" stroke-dasharray="4 5"/>
+<path d="m35 52 0 14m-7-7h14m166-35v17m-8-8h16m90 64v14m-7-7h14M80 9v12m-6-6h12"/>
+<circle cx="266" cy="128" r="4" fill="#ff8b4e"/><circle cx="18" cy="94" r="3" fill="#b3a5fa"/>
+</g>
+<g transform="translate(52 57) scale(.71)" color="#a6e3c9"><use href="#cube"/></g>
+<g transform="translate(115 7) scale(1.05)" color="#ff8247"><use href="#cube"/>
+<g fill="none" stroke="#1b2624" stroke-width="1.35"><path d="M13.33 14.67 53.33 36.67v46M26.67 7.33 66.67 29.33v46M13.33 75.33v-46l40-22M26.67 82.67v-46l40-22M0 37.33l40 22 40-22M0 52.67l40 22 40-22"/></g></g>
+<g transform="translate(206 66) scale(.88)" color="#bbadfc"><use href="#cube"/></g>
+<g transform="translate(261 20) scale(.36)" color="#ffce50"><use href="#cube"/></g>
+<g transform="translate(145 120) scale(.32)" color="#ffce50"><use href="#cube"/></g>
+</svg>

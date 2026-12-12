@@ -6,6 +6,15 @@
 
 [Preprint (PDF)](article/main.pdf) · [LaTeX source](article/main.tex) · [Lean proofs](lean/Tau1000) · [Verification workflow](.github/workflows/verify.yml)
 
+## [Play with numbers in the interactive lab ↗](https://ivan-fr.github.io/tau-1000/)
+
+Edit a block, try a carry from 999 to 1,000 or take the five-question challenge.
+The lab runs entirely in your browser and opens in English. A French version is available via **FR**.
+
+[Explorer](https://ivan-fr.github.io/tau-1000/#explore) · [Time in Tau](https://ivan-fr.github.io/tau-1000/#time) · [Bitcoin](https://ivan-fr.github.io/tau-1000/#btc) · [Challenges](https://ivan-fr.github.io/tau-1000/#quiz)
+
+**Base 1000 = 10³** determines the block sizes. The optional checksum uses a separate modulus to detect copy errors.
+
 What if every nonzero group of three decimal digits carried its own scale?
 For example, `12E+0 8E-3 405E-6` denotes twelve units, eight thousandths
 and 405 millionths. The compact rendering is `12.008405E+0`.
@@ -85,6 +94,14 @@ bash ci/compare.sh
 * The paper job checks the supplied file hashes and compiles the source
   twice using XeLaTeX. For local builds run `tectonic main.tex` in
   [article](article/).
+
+## Run the site locally
+
+Run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` and open
+[localhost](http://127.0.0.1:8000/). The demo uses a fixed integer scale of
+10⁻¹⁸ and supports indices −6 to +6. Use spaces to group thousands.
+Run `node ci/check-site.mjs` to compare browser arithmetic with Python.
+CI also tests the four modes in Chrome at a mobile viewport width.
 
 ## Applications and limits
 

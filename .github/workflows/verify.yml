@@ -64,3 +64,26 @@ jobs:
           xelatex -no-shell-escape -halt-on-error main.tex
           xelatex -no-shell-escape -halt-on-error main.tex
           if grep -Ei 'undefined references|Overfull|Missing character' main.log; then exit 1; fi
+  website:
+    name: Web lab / exact arithmetic and browser interaction
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          node --check docs/app.mjs
+          node ci/check-site.mjs
+      - name: Test all four modes on a mobile viewport
+        shell: bash
+        run: |
+          cp ci/site-test.html docs/site-test.html
+          python3 -m http.server 8275 --bind 127.0.0.1 --directory docs &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8275/ > /dev/null
+          google-chrome --headless --disable-gpu --disable-background-networking \
+            --user-data-dir="$RUNNER_TEMP/tau-profile" --virtual-time-budget=3000 \
+            --dump-dom http://127.0.0.1:8275/site-test.html > "$RUNNER_TEMP/site.html"
+          grep '<output id="report">PASS</output>' "$RUNNER_TEMP/site.html"

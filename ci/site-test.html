@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Interface tests</title>
+<body><output id="report">Waiting</output>
+<iframe width="390" height="940" src="./"></iframe>
+<script type="module">
+const frame=document.querySelector('iframe');
+const report=document.getElementById('report');
+const doc=()=>frame.contentDocument;
+const find=s=>doc().querySelector(s);
+const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+function enter(input,x){
+  input.value=x;
+  input.dispatchEvent(new Event('input'));
+}
+window.addEventListener('load',()=>{
+  try{
+    assert(doc().documentElement.lang==='en','default language');
+    assert(find('#title').textContent==='Play with numbers.','explorer');
+    assert(doc().documentElement.scrollWidth<=390,'mobile overflow');
+    enter(find('#amount'),'999');
+    find('[data-step="1"]').click();
+    assert(find('strong').textContent==='1E+3','carry');
+    enter(find('#amount'),'12E+0 8E-3 405E-6');
+    assert(find('.check').textContent.includes('723'),'check');
+    find('#lang').click();
+    assert(doc().documentElement.lang==='fr','French');
+    find('#lang').click();
+    const go=id=>{
+      const w=frame.contentWindow;
+      w.history.replaceState(null,'','#'+id);
+      w.dispatchEvent(new Event('hashchange'));
+      assert(doc().documentElement.scrollWidth<=390,id+' overflow');
+    };
+    go('time');
+    assert(find('#results').textContent.includes('190E-6'),'time');
+    find('[data-example="3"]').click();
+    assert(find('#results').textContent.includes('2E-3 852E-6'),'25 hours');
+    go('btc');
+    assert(find('#results').textContent.includes('1 234 567 sat'),'satoshis');
+    go('quiz');
+    for(let i=0;i<5;i++){
+      assert(new Set([...doc().querySelectorAll('.choice')].map(x=>x.textContent)).size===4,'distinct choices');
+      find('.choice').click();
+      assert(doc().querySelectorAll('.choice.right').length===1,'one answer');
+      find('#next').click();
+    }
+    find('#restart').click();
+    assert(find('.choice'),'restart');
+    report.textContent='PASS';
+  }catch(e){report.textContent='FAIL '+e.message}
+});
+</script></body></html>
