@@ -2,6 +2,7 @@
 <html lang="en"><meta charset="utf-8"><title>Interface tests</title>
 <body><output id="report">Waiting</output>
 <iframe width="390" height="940" src="./"></iframe>
+<iframe id="angles" width="320" height="1200" src="./angles/"></iframe>
 <script type="module">
 const frame=document.querySelector('iframe');
 const report=document.getElementById('report');
@@ -51,6 +52,36 @@ window.addEventListener('load',()=>{
     }
     find('#restart').click();
     assert(find('.choice'),'restart');
+    assert(find('#angles').getAttribute('href')==='angles/','angle lab link');
+    const dial=document.querySelector('#angles').contentDocument;
+    const el=s=>dial.querySelector(s);
+    for(const [i,n] of [0,83333,125000,166667,250000,500000,1000000].entries()){
+      el('#presets').children[i].click();
+      assert(+el('#slider').value===n,'preset '+i);
+    }
+    assert(el('#value').textContent==='001 τ' && el('#degs').textContent==='360°','full turn');
+    assert(dial.documentElement.scrollWidth<=320,'angle lab overflow');
+    const convert=(i,...args)=>{
+      el('#modes').children[i].click();
+      dial.querySelectorAll('#fields input').forEach((input,j)=>enter(input,args[j]));
+      el('#apply').click();
+    };
+    convert(0,'008','012');
+    assert(el('#marker').textContent==='008 mTau · 012 µTau','block input');
+    convert(1,'pi/6');
+    assert(el('#marker').textContent==='≈ 083 mTau · 333 µTau' && el('#exact').textContent==='π/6','exact pi');
+    convert(1,'3.14159');
+    assert(el('#rads').textContent==='3.14159' && el('#slider').value==='500000','decimal radians');
+    convert(1,'2*pi');
+    assert(el('#slider').value==='1000000','pi multiplication');
+    convert(1,'pi/0');
+    assert(el('#hint.error') && el('#slider').value==='1000000','invalid angle');
+    convert(2,'0.35982');
+    assert(el('#slider').value==='1000','rounding carry');
+    convert(2,'90');
+    assert(el('#exact').textContent==='π/2','quarter turn');
+    enter(el('#slider'),'500000');
+    assert(el('#exact').textContent==='π','slider');
     report.textContent='PASS';
   }catch(e){report.textContent='FAIL '+e.message}
 });

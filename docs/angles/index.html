@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbital angles · Tau-1000</title>
+<meta name="description" content="Drag an orbital dial to convert angles between Tau-1000 integer blocks, fractions of π, radians and degrees.">
+<style>
+:root{color-scheme:dark;--bg:#090e15;--plate:#101822;--edge:#283442;--ink:#f1f5fa;--muted:#a3b2c4;--mint:#63f1c7;--gold:#ff995c;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 18% 24%,#10242770,transparent 55%),var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(1120px,93%);margin:auto}
+header,footer,.row,.brand,button,.links{display:flex;align-items:center;gap:12px}
+header,footer,.row{justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--edge)}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--mint)}
+.brand{font-weight:700;letter-spacing:-.03em;font-size:19px}
+.links,footer,small,.hint{color:var(--muted);font-size:13px}
+h1,h2,p{margin:0}
+.intro{margin:32px 0 24px;flex-wrap:wrap}
+h1{font-size:clamp(32px,4vw,48px);line-height:1.13;letter-spacing:-.05em}
+.intro p{color:var(--muted);margin-top:8px}
+.identity{color:var(--mint);font:16px var(--mono)}
+.instrument{border-radius:20px;overflow:hidden;border:1px solid var(--edge);background:var(--plate);display:grid;grid-template-columns:1fr 1fr;box-shadow:0 20px 70px #0003}
+section{min-width:0}
+.dial{display:flex;flex-direction:column;justify-content:space-between;padding:24px 28px;background:radial-gradient(circle at center,#15323760,transparent 65%),radial-gradient(#91b5c418 .85px,transparent 1px) center/18px 18px,#0b131b;border-right:1px solid var(--edge)}
+h2,.label{font:600 12px/1.5 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+h2 span{color:var(--mint);margin-right:8px}
+#status{color:var(--mint);font:12px var(--mono)}
+#status:before{content:"";display:inline-block;width:7px;height:7px;background:currentColor;border-radius:100%;margin-right:8px}
+#orbit{width:100%;max-width:470px;display:block;margin:auto;touch-action:none;user-select:none;cursor:crosshair;overflow:visible}
+#orbit text{font:13px var(--mono);fill:#bacbdb;text-anchor:middle;dominant-baseline:middle}
+#orbit .math{font:15px var(--mono);fill:var(--mint)}
+#orbit .point{font:bold 12px var(--mono);fill:var(--gold)}
+#orbit #dot{cursor:grab}
+#orbit:active #dot{cursor:grabbing}
+input,button,select{font:14px var(--mono);border:1px solid #334353;background:#16212e;color:var(--ink);border-radius:9px;min-width:0}
+button,select{cursor:pointer;min-height:42px;padding:8px 13px;justify-content:center;gap:8px}
+button:hover,select:hover{border-color:var(--mint);color:var(--mint)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#play{min-width:104px}
+#play[aria-pressed=true]{color:var(--gold)}
+#speed{max-width:45%;background:#0b141f}
+.track{margin:0 0 14px}
+input[type=range]{display:block;width:100%;height:26px;margin:0;accent-color:var(--mint);cursor:pointer}
+.track small{font:12px var(--mono)}
+.console{padding:26px 30px;display:flex;flex-direction:column;gap:21px}
+#copy{color:var(--mint);font:13px system-ui;min-height:36px;background:#102725;border-color:#235047}
+#copy:hover{border-color:var(--mint)}
+#value{font:600 clamp(28px,3.8vw,48px)/1.3 var(--mono);letter-spacing:-.055em;color:var(--mint);white-space:nowrap;margin:10px 0 2px}
+#value small{font:400 .41em var(--mono);letter-spacing:0;color:#ccdedf}
+#value i{font-style:normal;color:#658284;font-size:.7em}
+#fraction{font:14px/1.6 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.values{display:grid;grid-template-columns:1fr 1.4fr 1fr;border-block:1px solid var(--edge);padding:16px 0;gap:12px}
+.values div{min-width:0}
+.values b{display:block;font:500 clamp(15px,1.5vw,19px)/1.35 var(--mono);overflow-wrap:anywhere;margin-top:6px}
+#exact{color:var(--gold)}
+.preset{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.preset button{padding:5px 0;font-size:16px}
+button[aria-pressed=true],button[aria-pressed=true]:hover{border-color:#54c9ae;background:#143934;color:var(--mint)}
+#random{color:var(--gold);background:none;border:0;padding:2px;min-height:28px;font-size:13px}
+#random:hover{text-decoration:underline}
+.editor{display:flex;flex-direction:column;gap:12px}
+.modes{display:flex;background:#090f17;padding:4px;border-radius:10px}
+.modes button{flex:1;background:none;color:var(--muted);border:0;font:500 14px system-ui;min-height:36px;padding:6px}
+.modes [aria-pressed=true]{color:white;background:#253446;box-shadow:0 2px 6px #0003}
+#fields{display:flex;gap:10px;flex:1;min-width:0}
+#fields label{display:flex;align-items:center;flex:1;min-width:0;background:#0b121c;border:1px solid #334353;border-radius:9px;padding-right:10px;font:13px var(--mono);color:var(--muted)}
+#fields input{width:100%;padding:12px 10px;background:none;border:0;font-size:17px}
+#apply{background:var(--mint);color:#08241f;font-weight:bold;min-height:46px;border:0}
+#apply:hover{background:#a2ffe2}
+#hint{min-height:38px}
+.error{color:#ffac85}
+#fallback{width:100%;padding:10px}
+.reference{margin:35px auto;padding:0 4px}
+.reference h2{margin-bottom:14px}
+.reference p{max-width:86ch;font-size:14px;color:var(--muted);margin:14px 0}
+table{width:100%;text-align:left;font:14px/1.5 var(--mono);border-collapse:collapse}
+td,th{padding:11px 6px;border-bottom:1px solid var(--edge)}
+th{font-weight:400;color:var(--muted)}
+td:first-child{color:var(--mint)}
+footer{border-top:1px solid var(--edge);padding:22px 0;flex-wrap:wrap}
+@media(max-width:980px){.console,.dial{padding:20px}.console{gap:16px}.values{gap:7px}.label{font-size:11px}.row{gap:8px}}
+@media(max-width:820px){header,main,footer{max-width:600px}.instrument{grid-template-columns:1fr}.dial{border:0;border-bottom:1px solid var(--edge)}#value{font-size:clamp(28px,8.2vw,46px)}#orbit{max-width:400px}.intro{margin:20px 0}.intro p{font-size:14px}.identity{font-size:14px}header{height:60px}}
+@media(max-width:500px){.console,.dial{padding:16px}.values{grid-template-columns:1fr 1.45fr 1fr}.values b{font-size:13px}.preset{gap:4px}.preset button{font-size:14px}.label,h2{font-size:10px}.modes button,#copy,#random{font-size:12px}.brand{font-size:16px}.row{gap:6px}.links{font-size:12px}#fields{gap:5px}#fields label{font-size:11px;padding-right:5px}button{padding-inline:9px}table{font-size:11px}td,th{padding:10px 2px}td,th{overflow-wrap:anywhere}#apply{padding-inline:10px}.dial .hint{font-size:11px}#play{min-width:88px}#speed{font-size:12px;max-width:52%}}
+@media(max-width:500px){
+ #edit>.row{display:grid;grid-template-columns:1fr;gap:10px}
+ #fields input{padding:10px 6px}
+ #orbit text{font-size:16px}
+ #orbit .point{font-size:15px}
+ #badge rect{width:218px;x:-109px}
+ #speed{padding-inline:6px;max-width:58%}
+ .dial .hint{display:none}
+}
+@media(min-width:821px) and (max-width:940px){#fields input{padding-inline:5px;font-size:15px}#fields label{padding-right:5px;font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="../"><svg width="32" height="32" viewBox="0 0 40 40" stroke="#101822" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path fill="#ff783f" d="M3 11 20 2l17 9v18l-17 9-17-9Z"/><path fill="#ffb584" d="M3 11 20 2l17 9-17 9Z"/><path fill="#eb5627" d="M3 11l17 9v18L3 29Z"/><path d="m11 7 18 9v18M3 20l17 9 17-9M11 33V15l18-8" fill="none"/></svg>Tau-1000</a>
+<a class="links" href="../">← Back to the lab</a>
+</header>
+<main>
+<div class="intro row"><div><h1>Orbital angles</h1><p>Drag the orange point to measure a turn in integer Tau blocks.</p></div><div class="identity">1 τ = 2π rad = 360°</div></div>
+<div class="instrument">
+<section class="dial">
+<div class="row"><h2><span>01</span> Orbit · mTau</h2><div id="status">Manual</div></div>
+<svg id="orbit" viewBox="-250 -250 500 500" role="img" aria-label="Angle dial, counterclockwise from the right. Use the slider below for keyboard input.">
+<defs>
+<radialGradient id="wash"><stop stop-color="#53fbd2" stop-opacity=".04"/><stop offset="1" stop-color="#53fbd2" stop-opacity=".28"/></radialGradient>
+<radialGradient id="sun"><stop stop-color="#fff5bb"/><stop offset="1" stop-color="#ff995c"/></radialGradient>
+<pattern id="lines" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V7" stroke="#61f7da" opacity=".14"/></pattern>
+</defs>
+<circle r="198" fill="#0b151e" stroke="#344452"/>
+<g fill="none" stroke="#2b414e" stroke-dasharray="3 5"><circle r="55"/><circle r="110"/><circle r="165"/></g>
+<path d="M-183 0H183M0 -183V183" stroke="#415566"/>
+<g id="ticks"></g>
+<path id="sector" fill="url(#wash)"/><path fill="url(#lines)" id="hatch"/>
+<path id="sweep" fill="none" stroke="#63f1c7" stroke-width="4" stroke-linecap="round"/>
+<path d="M0 0H165" stroke="#a8bdc9" stroke-width="1.5"/>
+<path id="ray" stroke="#ff995c" stroke-width="2.5"/>
+<circle r="15" fill="#ff995c" opacity=".12"/><circle r="7" fill="url(#sun)"/>
+<g class="axis"><text class="math" x="0" y="-141">π/2</text><text class="math" x="-142" y="0" dy="-12">π</text><text class="math" x="0" y="142">3π/2</text><text class="math" x="142" y="0" dy="-12">2π</text></g>
+<g id="dot"><circle r="19" fill="#ff995c" opacity=".2"/><circle r="9" stroke="#ffce91" stroke-width="2" fill="#ff873f"/><circle r="3" fill="#fff3dc"/></g>
+<g id="badge"><rect x="-84" y="-16" width="168" height="32" rx="8" fill="#111f29" stroke="#704632"/><text class="point" id="marker"></text></g>
+</svg>
+<div class="track"><input id="slider" type="range" min="0" max="1000000" step="1" aria-label="Angle in microtau"><div class="row"><small>000 mTau</small><small>1 000 mTau</small></div></div>
+<div class="row"><button id="play" aria-pressed="false">▶ Play</button><span class="hint">Simulation</span><select id="speed" aria-label="Simulated time per orbit"><option value="60">60 s / turn</option><option value="20" selected>20 s / turn</option><option value="5">5 s / turn</option></select></div>
+</section>
+<section class="console">
+<div><div class="row"><h2><span>02</span> Measurement</h2><button id="copy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M4 13H2V2h10v2"/></svg><span>Copy measure</span></button></div>
+<div id="value"></div><div id="fraction"></div></div>
+<div class="values"><div><div class="label">π form</div><b id="exact"></b></div><div><div class="label">Radians</div><b id="rads"></b></div><div><div class="label">Degrees</div><b id="degs"></b></div></div>
+<div><div class="row"><h2>Reference angles</h2><button id="random"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h3c4 0 6 10 10 10h3m-3-3 3 3-3 3M2 15h3c4 0 6-10 10-10h3m-3-3 3 3-3 3"/></svg>Random</button></div>
+<div class="preset" id="presets"></div></div>
+<form id="edit" class="editor">
+<h2><span>03</span> Convert an angle</h2>
+<div class="modes" id="modes"><button type="button" aria-pressed="true">Tau blocks</button><button type="button" aria-pressed="false">Radians</button><button type="button" aria-pressed="false">Degrees</button></div>
+<div class="row"><div id="fields"></div><button id="apply">Set angle</button></div>
+<div id="hint" class="hint" aria-live="polite"></div>
+</form>
+<input id="fallback" hidden readonly aria-label="Copy this measurement manually">
+</section></div>
+<section class="reference"><h2>One orbit · three scales</h2>
+<table><thead><tr><th>Unit</th><th>Turns</th><th>Radians</th><th>Degrees</th></tr></thead>
+<tbody><tr><td>001 τ</td><td>1</td><td>2π</td><td>360°</td></tr>
+<tr><td>001 mTau</td><td>1/1 000</td><td>2π/1 000</td><td>0.36°</td></tr>
+<tr><td>001 µTau</td><td>1/1 000 000</td><td>2π/1 000 000</td><td>0.00036°</td></tr></tbody></table>
+<p>One turn corresponds to one tropical year (about 365.2422 days) in a uniform model. The dial shows mean orbital phase. Earth’s actual angular speed varies along its orbit.</p>
+<p>Each step divides the previous unit by 1 000. The dial rounds to the nearest µTau, with ties rounded up. For example, π/6 gives ≈ 083 mTau · 333 µTau, while π/3 gives ≈ 166 mTau · 667 µTau. Maximum rounding error is 0.00018°.</p>
+</section>
+</main>
+<footer><span>© 2026 Ivan Bešević</span><a href="https://doi.org/10.5281/zenodo.25119601">Tau-1000 preprint ↗</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const TAU=2*Math.PI, N=1000000, pad=n=>String(n).padStart(3,'0');
+const presets=[['0',0,1],['π/6',1,12],['π/4',1,8],['π/3',1,6],['π/2',1,4],['π',1,2],['2π',1,1]];
+const tips=['Enter whole blocks. To make one full turn, enter 1000 mTau and 000 µTau.','Use a decimal point or a π expression, e.g. 3.14159, pi/4, 3π/2 or 2*pi.','Enter 0 to 360 degrees, e.g. 22.5.'];
+function gcd(a,b){while(b)[a,b]=[b,a%b];return a}
+function ratio(a,b,pi=false){
+ const g=gcd(a,b);a/=g;b/=g;
+ return (pi&&a!==0n?(a===1n?'':String(a))+'π':String(a))+(b===1n?'':'/'+b);
+}
+function dec(x,digits=9){
+ const v=String(Number(x.toFixed(digits)));
+ return v.includes('e')||(+v===0&&x!==0)?x.toFixed(15).replace(/0+$/,''):v;
+}
+function rational(num,den){
+ const a=BigInt(num),b=BigInt(den);
+ if(b<=0n||a<0n||a>b)throw Error('Choose an angle between 0 and 2π radians (360°).');
+ const f=Number(a)/Number(b), scaled=a*1000000n;
+ return {f,units:Number((2n*scaled+b)/(2n*b)),rounded:scaled%b!==0n,
+   pi:ratio(2n*a,b,true),turn:ratio(a,b),rad:dec(f*TAU),deg:dec(f*360,8)};
+}
+function readAngle(values,mode){
+ const s=values[0].trim();
+ if(mode===0){
+   if(!/^\d{1,4}$/.test(s)||!/^\d{1,3}$/.test(values[1])||Number(s)>1000)
+     throw Error('Use 0–1000 mTau and 0–999 µTau, in whole numbers.');
+   return rational(Number(s)*1000+Number(values[1]),N);
+ }
+ const p=s.match(/^(?:(\d{1,12})\s*\*?\s*)?(?:pi|π)(?:\s*\/\s*(\d{1,12}))?$/i);
+ if(mode===1&&p)return rational(BigInt(p[1]||1),2n*BigInt(p[2]||1));
+ if(!/^(?:\d{1,4}(?:\.\d{0,12})?|\.\d{1,12})$/.test(s))throw Error(tips[mode]);
+ const [whole,part='']=s.split('.'),a=BigInt(whole+part),b=10n**BigInt(part.length);
+ if(mode===2)return rational(a,360n*b);
+ if(!a)return rational(0,1);
+ if(Number(s)>TAU)throw Error('Radians must be between 0 and 2π.');
+ // A nonzero decimal radian value is not a rational multiple of π.
+ const f=Number(s)/TAU,rad=dec(Number(s),12);
+ return {f,units:Math.round(f*N),rounded:true,pi:'≈ '+dec(2*f,7)+'π',turn:rad+'/(2π)',rad,deg:dec(360*f,8),raw:true};
+}
+let angle=rational(1,6),mode=0,playing=false,frame=0,last=0,phase=0,drag=null;
+const point=(f,r)=>[r*Math.cos(TAU*f),-r*Math.sin(TAU*f)];
+function ticks(){
+ let html='';
+ for(let i=0;i<1000;i++){
+   const major=i%50===0,mid=i%10===0;
+   const a=point(i/1000,major?172:mid?180:188),b=point(i/1000,193);
+   html+='<path d="M'+a+'L'+b+'" stroke="'+(major?'#dcebe9':mid?'#829ea9':'#476372')+'" stroke-width="'+(major?2:mid?1.3:.55)+'"/>';
+   if(major){
+    const [x,y]=point(i/1000,219);
+    html+='<text x="'+x+'" y="'+y+'">'+(i?pad(i):'000')+'</text>';
+   }
+ }
+ $('ticks').innerHTML=html+'<text x="220" y="16" style="font-size:11px">1000</text>';
+}
+function split(){
+ return [pad(Math.floor(angle.units/1000)),pad(angle.units%1000)];
+}
+function blockText(){
+ const [m,u]=split();
+ return angle.units===N?'001 τ · 000 mTau · 000 µTau':m+' mTau · '+u+' µTau';
+}
+function syncInputs(){
+ const values=mode===0?split():[mode===1?(angle.raw?angle.rad:angle.pi):angle.deg];
+ Array.from($('fields').querySelectorAll('input')).forEach((el,i)=>el.value=values[i]);
+ if(!playing){$('hint').textContent=tips[mode];$('hint').classList.remove('error')}
+}
+let previousBlocks='';
+function render(){
+ const {f,units,rounded,pi,turn,rad,deg}=angle;
+ const [m,u]=split(),approx=rounded?'≈ ':'';
+ const p=point(f,165);
+ const arc=f===1?'M165 0A165 165 0 1 0 -165 0A165 165 0 1 0 165 0':
+   'M165 0A165 165 0 '+(f>.5?1:0)+' 0 '+p;
+ $('hatch').setAttribute('d',f===0?'':arc+'L0 0Z');
+ $('sweep').setAttribute('d',f===0?'':arc);
+ $('sector').setAttribute('d',f===0?'':arc+'L0 0Z');
+ $('ray').setAttribute('d','M0 0L'+p);
+ $('dot').setAttribute('transform','translate('+p+')');
+ $('badge').setAttribute('transform','translate(0 '+(p[1]<=0?77:-77)+')');
+ $('marker').textContent=approx+(units===N?'001 τ':blockText());
+ $('slider').value=units;
+ $('slider').setAttribute('aria-valuetext',approx+blockText());
+ if(previousBlocks!==approx+m+u){
+ previousBlocks=approx+m+u;
+ $('value').innerHTML=approx+(units===N?'001 <small>τ</small>':m+' <small>mTau</small> <i>·</i> '+u+' <small>µTau</small>');
+ }
+ $('fraction').textContent=(units===N?'1 000 mTau · 000 µTau  ·  ':'')+turn+' × 2π rad';
+ $('exact').textContent=pi;$('rads').textContent=rad;$('degs').textContent=deg+'°';
+ for(const [i,b] of Array.from($('presets').children).entries())b.setAttribute('aria-pressed',String(pi===presets[i][0]));
+ $('fallback').hidden=true;
+ syncInputs();
+}
+function pause(){
+ playing=false;cancelAnimationFrame(frame);
+ $('play').setAttribute('aria-pressed','false');$('play').textContent='▶ Play';$('status').textContent='Manual';
+}
+function set(a){pause();angle=a;render()}
+function animate(now){
+ if(!playing)return;
+ phase=(phase+Math.max(0,now-last)/(1000*Number($('speed').value)))%1;
+ last=now;angle=rational(Math.floor(phase*N),N);render();
+ frame=requestAnimationFrame(animate);
+}
+$('play').onclick=()=>{
+ if(playing)return pause();
+ syncInputs();playing=true;phase=angle.f;last=performance.now();$('status').textContent='Simulating';
+ $('play').textContent='Ⅱ Pause';$('play').setAttribute('aria-pressed','true');frame=requestAnimationFrame(animate);
+};
+$('slider').oninput=e=>set(rational(e.target.value,N));
+$('random').onclick=()=>set(rational(Math.floor(Math.random()*N),N));
+for(const [label,a,b] of presets){
+ const btn=document.createElement('button');btn.textContent=label;btn.onclick=()=>set(rational(a,b));$('presets').append(btn);
+}
+const svg=$('orbit');
+function position(e){
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+ if(Math.hypot(p.x,p.y)<12)return;
+ let f=Math.atan2(-p.y,p.x)/TAU;
+ if(f<0)f+=1;
+ if(Math.abs(p.y)<.3&&p.x>0)f=angle.f>.9?1:0;
+ if(p.x>195&&Math.abs(p.y-16)<8)f=1;
+ set(rational(Math.round(f*N),N));
+}
+svg.onpointerdown=e=>{
+ if(drag!==null||e.button!==0)return;
+ drag=e.pointerId;svg.setPointerCapture(drag);position(e);
+};
+svg.onpointermove=e=>{if(e.pointerId===drag)position(e)};
+svg.onlostpointercapture=()=>{drag=null};
+function edit(i){
+ mode=i;
+ for(const [j,btn] of Array.from($('modes').children).entries())btn.setAttribute('aria-pressed',String(i===j));
+ $('fields').replaceChildren();
+ for(const unit of [['mTau','µTau'],['rad'],['°']][mode]){
+  const label=document.createElement('label'),input=document.createElement('input');
+  input.inputMode=['numeric','text','decimal'][mode];input.autocomplete='off';input.maxLength=32;
+  input.setAttribute('aria-label',unit==='°'?'Degrees':unit);
+  input.onfocus=pause;input.oninput=pause;
+  label.append(input,unit);$('fields').append(label);
+ }
+ syncInputs();
+}
+Array.from($('modes').children).forEach((btn,i)=>btn.onclick=()=>{pause();edit(i)});
+$('edit').onsubmit=e=>{
+ e.preventDefault();
+ try{set(readAngle(Array.from($('fields').querySelectorAll('input'),el=>el.value),mode))}
+ catch(err){$('hint').textContent=err.message;$('hint').classList.add('error')}
+};
+let reset;
+$('copy').onclick=async()=>{
+ pause();
+ const a=angle;
+ const text='θ '+(a.rounded?'≈ ':'= ')+blockText()+' | θ = '+a.turn+' × 2π rad'+(a.raw?'':' = '+a.pi+' rad')+(a.raw?' = ':' ≈ ')+a.rad+' rad | '+(a.raw?'≈ ':'')+a.deg+'°';
+ const caption=$('copy').querySelector('span');
+ try{await navigator.clipboard.writeText(text);caption.textContent='Copied ✓'}
+ catch{const box=$('fallback');box.hidden=false;box.value=text;box.select();caption.textContent='Copy manually'}
+ clearTimeout(reset);reset=setTimeout(()=>caption.textContent='Copy measure',2200);
+};
+ticks();edit(0);render();
+</script>
+</body></html>
