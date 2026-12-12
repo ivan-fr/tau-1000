@@ -155,7 +155,7 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 #degs{font:17px var(--mono);color:var(--mint);overflow-wrap:anywhere}
 .fine{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .fine>*{padding-inline:4px;font-size:13px}
-#left{color:var(--mint)}#right{color:var(--blue)}
+#left{color:var(--blue)}#right{color:var(--mint)}
 .trig{padding:0}.trig summary{color:var(--mute);font:13px system-ui}.trig .coords{margin-top:10px}
 #headingLine.long{font-size:clamp(17px,1.8vw,23px)}
 #headingLine span{white-space:nowrap}
@@ -171,7 +171,7 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 <a class="back" href="../">← Back to the lab</a>
 </header>
 <main>
-<div class="intro row"><div><h1>Degree lab</h1><p>Choose a starting direction, then turn left (+) or right (−).</p></div><div class="formula">1° = 1 000 m°<br>1 m° = 1 000 µ°<br>1 µ° = 1 000 n°</div></div>
+<div class="intro row"><div><h1>Degree lab</h1><p>0° is at the top. Turn clockwise (+) or counterclockwise (−).</p></div><div class="formula">1° = 1 000 m°<br>1 m° = 1 000 µ°<br>1 µ° = 1 000 n°</div></div>
 <!-- A reference change keeps the physical direction fixed. Submitting an
      expression instead changes the direction relative to the chosen heading. -->
 <section class="panel hybrid" aria-label="Hybrid notation">
@@ -189,8 +189,8 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
  </form>
  <div id="hybridHelp" class="note" role="status"></div>
  <div id="offsetExamples" role="group" aria-label="Offset examples">
-  <button data-example="+ 500 m°">↶ +500 m°</button>
-  <button data-example="- 250 m°">↷ −250 m°</button>
+  <button data-example="+ 500 m°">↷ +500 m°</button>
+  <button data-example="- 250 m°">↶ −250 m°</button>
   <button data-example="- 012 m° · 345 µ°">−012 m° · 345 µ°</button>
   <button data-example="+ 0" id="zero">On axis</button>
  </div>
@@ -199,10 +199,10 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 <div class="instrument panel">
 <section class="dial">
 <div class="row"><h2><span>01</span>Degree dial</h2><div class="key">Reference</div></div>
-<svg id="orbit" viewBox="-266 -260 532 520" role="img" aria-label="Unit circle, measured counterclockwise from the right. Use the slider below for keyboard input.">
+<svg id="orbit" viewBox="-266 -260 532 520" role="img" aria-label="Unit circle, measured clockwise from the top. Use the slider below for keyboard input.">
 <defs>
-<marker id="ccw" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5 0 5Z" fill="#69f2ca"/></marker>
-<marker id="cw" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5 0 5Z" fill="#8ebeff"/></marker>
+<marker id="cw" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5 0 5Z" fill="#69f2ca"/></marker>
+<marker id="ccw" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5 0 5Z" fill="#8ebeff"/></marker>
 <radialGradient id="wash"><stop stop-color="#53fbd2" stop-opacity=".05"/><stop offset="1" stop-color="#53fbd2" stop-opacity=".33"/></radialGradient>
 <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 0H32V32" stroke="#293d4b" stroke-width="1" fill="none"/></pattern>
 </defs>
@@ -214,8 +214,8 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 
 <path id="sweep" fill="none" stroke="#69f2ca" stroke-width="4" stroke-linecap="round"/>
 <path id="guides" fill="none" stroke="#b1d1d9" stroke-dasharray="4 4"/>
-<path id="cosline" stroke="#8ebeff" stroke-width="3"/>
-<path id="sinline" stroke="#69f2ca" stroke-width="3"/>
+<path id="xline" stroke="#8ebeff" stroke-width="3"/>
+<path id="yline" stroke="#69f2ca" stroke-width="3"/>
 <path id="headingAxis" fill="none" stroke="#ffab66" stroke-width="2.5" stroke-dasharray="6 5"/>
 <text id="axisLetter" class="axisLetter">H</text>
 <path id="offsetArc" fill="none" stroke-width="3"/>
@@ -225,9 +225,9 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 <g id="dot"><circle r="18" fill="#69f2ca" opacity=".18"/><circle r="9" stroke="#e8fff9" stroke-width="2" fill="#32d6aa"/></g>
 </svg>
 <div class="track"><input id="slider" type="range" min="0" max="360000000000" step="1" aria-label="Angle in nanodegrees"><div class="row"><span>0°</span><span id="position"></span><span>360°</span></div></div>
-<div class="fine"><select id="step" aria-label="Fine adjustment step"><option value="1000000000">1°</option><option value="1000000" selected>1 m°</option><option value="1000">1 µ°</option><option value="1">1 n°</option></select><button id="left">↶ Left +</button><button id="right">Right − ↷</button></div>
+<div class="fine"><select id="step" aria-label="Fine adjustment step"><option value="1000000000">1°</option><option value="1000000" selected>1 m°</option><option value="1000">1 µ°</option><option value="1">1 n°</option></select><button id="left">↶ Left −</button><button id="right">Right + ↷</button></div>
 <div class="note">Drag the point or tap a degree label. Use the buttons to move one step at a time.</div>
-<details class="trig"><summary>Coordinates on the circle</summary><div class="coords"><div><span>x = cos θ</span><b id="cos"></b></div><div><span>y = sin θ</span><b id="sin"></b></div></div></details>
+<details class="trig"><summary>Coordinates on the circle</summary><div class="coords"><div><span>x = sin θ</span><b id="coordX"></b></div><div><span>y = cos θ</span><b id="coordY"></b></div></div></details>
 </section>
 <section class="console">
 <div><div class="row"><h2><span>02</span>Angle blocks</h2><button id="copy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M4 13H2V2h10v2"/></svg><span>Copy measure</span></button></div>
@@ -267,9 +267,9 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 </section>
 <details open>
 <summary>How to read degree blocks</summary>
-<p>Start at <code>090°</code>, pointing up. Turn left by <code>500 m°</code> to reach <code>090° · 500 m°</code> (90.5°). Turn right from the same heading by <code>250 m°</code> to reach <code>089° · 750 m°</code> (89.75°).</p>
+<p>Start at <code>090°</code>, pointing right. Turn right by <code>500 m°</code> to reach <code>090° · 500 m°</code> (90.5°). Turn left from the same heading by <code>250 m°</code> to reach <code>089° · 750 m°</code> (89.75°).</p>
 <p>Here ° means degree, m° millidegree, µ° microdegree and n° nanodegree. These are the notation conventions of this lab. Each block holds three digits. A thousand units carry into one unit on the left.</p>
-<p>Zero degrees points right. The dashed line marks your reference. Choosing another heading keeps the point fixed. Use <strong>On axis</strong> to move to that heading. The shortest offset is shown, with +180° for an exact half turn.</p>
+<p>Read the dial like a clock. 0° is at 12 o’clock, 90° at 3, 180° at 6 and 270° at 9. The dashed line marks your reference. Choosing another heading keeps the point fixed. Use <strong>On axis</strong> to move to that heading. The shortest offset is shown, with +180° for an exact half turn.</p>
 <p>The dial shows one turn. Decimal input accepts up to nine fractional digits. The degree field can hold multiple turns. The compact line omits zero blocks, and the calculator keeps every whole degree.</p>
 </details>
 </main>
@@ -324,9 +324,11 @@ function readBlocks(el){
 }
 // One tick per degree, with clickable labels every 15 degrees.
 const references=[];
-const xy=(t,r)=>[r*Math.cos(t),-r*Math.sin(t)];
-const arc=(t,r)=>t>=FULL?'M'+r+' 0A'+r+' '+r+' 0 1 0 '+(-r)+' 0A'+r+' '+r+' 0 1 0 '+r+' 0':
- 'M'+r+' 0A'+r+' '+r+' 0 '+(t>Math.PI?1:0)+' 0 '+xy(t,r);
+// Clock bearings start at twelve. SVG y increases downward.
+const xy=(t,r)=>[r*Math.sin(t),-r*Math.cos(t)];
+const arc=(t,r)=>t>=FULL
+ ? 'M0 '+(-r)+'A'+r+' '+r+' 0 1 1 0 '+r+'A'+r+' '+r+' 0 1 1 0 '+(-r)
+ : 'M0 '+(-r)+'A'+r+' '+r+' 0 '+(t>Math.PI?1:0)+' 1 '+xy(t,r);
 function scale(){
  let s='';
  for(let i=0;i<360;i++){
@@ -334,11 +336,11 @@ function scale(){
   s+='<path d="M'+xy(t,major?172:i%5?191:182)+'L'+xy(t,198)+'" stroke="'+(major?'#b4d2df':'#517386')+'" stroke-width="'+(major?2:1)+'"/>';
   if(major){
    const [x,y]=xy(t,231),key=references.push(fromN(BigInt(i)*N))-1;
-   s+='<text x="'+x+'" y="'+(i?y:-12)+'" data-key="'+key+'" class="math'+(i%90?'':' major')+'">'+i+'°</text>';
+   s+='<text x="'+x+'" y="'+(i?y:-219)+'" data-key="'+key+'" class="math'+(i%90?'':' major')+'">'+i+'°</text>';
   }
  }
  const end=references.push(fromN(END))-1;
- $('ticks').innerHTML=s+'<text class="math" data-key="'+end+'" x="231" y="13">360°</text>';
+ $('ticks').innerHTML=s+'<text class="math" data-key="'+end+'" x="0" y="-244">360°</text>';
 }
 const headings=[0,45,90,135,180,225,270,315,360];
 let heading=90,displayExpression='';
@@ -364,7 +366,7 @@ function blockOffset(s){
  return n;
 }
 function hybridInput(raw,h){
- const s=raw.trim().replaceAll('−','-').replace(/[←↶]/g,'+').replace(/[→↷]/g,'-');
+ const s=raw.trim().replaceAll('−','-').replace(/[←↶]/g,'-').replace(/[→↷]/g,'+');
  const m=s.match(/^(\d{1,3})\s*°\s*(?:([+-])\s*(.+))?$/);
  if(m){
   h=Number(m[1]);
@@ -381,7 +383,7 @@ function hybridView(a){
  line.innerHTML='<b>'+pad(heading)+'°</b>'+(o.neutral?'':' <i>'+o.sign+'</i> '+o.term.split(' · ').map(t=>'<span>'+t+'</span>').join(' · '));
  line.classList.toggle('long',o.text.length>17);
  $('bearing').textContent=a.deg+'°';
- $('direction').textContent=o.neutral?'On the reference axis':o.sign==='+'?'↶ Left · counterclockwise':'↷ Right · clockwise';
+ $('direction').textContent=o.neutral?'On the reference axis':o.sign==='+'?'↷ Right · clockwise':'↶ Left · counterclockwise';
  $('offsetBlocks').textContent='Result  '+compact(a.n);
  for(const b of $('headings').children)b.setAttribute('aria-pressed',String(Number(b.value)===heading));
  displayExpression=o.text;
@@ -397,8 +399,8 @@ function hybridView(a){
  $('axisLetter').setAttribute('x',hx);$('axisLetter').setAttribute('y',hy);
  const path=$('offsetArc');
  path.setAttribute('stroke',color);
- path.setAttribute('d',delta?'M'+xy(start,94)+'A94 94 0 0 '+(delta<0?1:0)+' '+xy(start+delta,94):'');
- path.setAttribute('marker-end',Math.abs(delta)>.13?'url(#'+(delta<0?'cw':'ccw')+')':'none');
+ path.setAttribute('d',delta?'M'+xy(start,94)+'A94 94 0 0 '+(delta<0?0:1)+' '+xy(start+delta,94):'');
+ path.setAttribute('marker-end',Math.abs(delta)>.13?'url(#'+(delta<0?'ccw':'cw')+')':'none');
  $('direction').style.color=color;
 }
 function applyHybrid(text){
@@ -429,14 +431,14 @@ function draw(t){
  line('sector',t?arc(t,160)+'L0 0Z':'');
  line('sweep',t?arc(t,160):'');
  line('guides','M'+x+' 0V'+y+'H0');
- line('cosline','M0 0H'+x);line('sinline','M0 0V'+y);
+ line('xline','M0 0H'+x);line('yline','M0 0V'+y);
  line('ray','M0 0L'+x+' '+y);
  $('dot').setAttribute('transform','translate('+x+' '+y+')');
  const [tx,ty]=xy(t/2,48);
  $('theta').setAttribute('x',tx);$('theta').setAttribute('y',ty);
  $('theta').style.visibility=t<.55?'hidden':'visible';
  const coord=v=>Number(v.toFixed(9)).toFixed(9);
- $('cos').textContent=coord(Math.cos(t));$('sin').textContent=coord(Math.sin(t));
+ $('coordX').textContent=coord(Math.sin(t));$('coordY').textContent=coord(Math.cos(t));
  $('slider').value=String(wrap(current.n));
  $('position').textContent=decimal(wrap(current.n))+'°';
  $('slider').setAttribute('aria-valuetext',$('position').textContent);
@@ -513,16 +515,16 @@ function move(sign){
  const n=current.n+sign*BigInt($('step').value);
  render(fromN(n<0n||n>MAX?wrap(n):n));
 }
-$('left').onclick=()=>move(1n);
-$('right').onclick=()=>move(-1n);
+$('left').onclick=()=>move(-1n);
+$('right').onclick=()=>move(1n);
 // Convert pointer coordinates through the actual SVG transform, including on mobile.
 const svg=$('orbit');
 let drag=null;
 function position(e){
  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
  if(Math.hypot(p.x,p.y)<12)return;
- let t=Math.atan2(-p.y,p.x);if(t<0)t+=FULL;
- if(p.x>0&&Math.abs(p.y)<.4)t=current.pos>5.9?FULL:0;
+ let t=Math.atan2(p.x,-p.y);if(t<0)t+=FULL;
+ if(p.y<0&&Math.abs(p.x)<.4)t=current.pos>5.9?FULL:0;
  render(fromN(BigInt(Math.round(t/FULL*Number(END)))));
 }
 svg.onpointerdown=e=>{
@@ -593,7 +595,7 @@ $('use').onclick=()=>{
 // One plain-text record, with a manual fallback for file:// or denied clipboard access.
 function measurementLine(){
  const a=current;
- return 'Direction '+offset(a,heading).text+' | Angle '+compact(a.n)+' = '+a.deg+'°';
+ return 'Clockwise from 12 o’clock | Direction '+offset(a,heading).text+' | Angle '+compact(a.n)+' = '+a.deg+'°';
 }
 let reset;
 $('copy').onclick=async()=>{

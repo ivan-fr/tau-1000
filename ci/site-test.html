@@ -72,15 +72,17 @@ window.addEventListener('load',()=>{
       setHybrid('090° + 500 m°');
     }
     setHybrid('090° → 012 m° · 345 µ°');
-    assert(el('#degs').textContent==='89.987655°','right offset');
-    assert(dial.defaultView.measurementLine().includes('090° − 012 m° · 345 µ°'),'degree export');
+    assert(el('#degs').textContent==='90.012345°','right offset');
+    assert(dial.defaultView.measurementLine().includes('090° + 012 m° · 345 µ°'),'degree export');
     setHybrid('0° - 001 n°');
     assert(el('#degs').textContent==='359.999999999°','negative wrap');
-    el('#step').value='1';el('#left').click();
+    el('#step').value='1';el('#right').click();
     assert(el('#degs').textContent==='360°','nano carry');
-    el('#right').click();
+    el('#left').click();
     assert(el('#degs').textContent==='359.999999999°','nano borrow');
-    setHybrid('360° ← 250 m°');
+    setHybrid('090° ← 250 m°');
+    assert(el('#degs').textContent==='89.75°' && el('#direction').textContent.includes('counterclockwise'),'left offset');
+    setHybrid('360° ↷ 250 m°');
     assert(el('#degs').textContent==='0.25°','positive wrap');
     setHybrid('90° - 180°');
     assert(el('#headingLine').textContent==='090° + 180°','half-turn');
@@ -91,6 +93,12 @@ window.addEventListener('load',()=>{
     for(const [i,n] of [0,30,45,60,90,120,180,270,360].entries()){
       el('#presets').children[i].click();
       assert(+el('#slider').value===n*1e9,'preset '+i);
+    }
+    for(const [angle,x,y] of [[0,0,1],[90,1,0],[180,0,-1],[270,-1,0],[360,0,1]]){
+      enter(el('#slider'),String(angle*1e9));
+      const m=el('#dot').transform.baseVal.getItem(0).matrix;
+      assert(Math.abs(m.e-160*x)<1e-5 && Math.abs(m.f+160*y)<1e-5,'clock dial '+angle);
+      assert(+el('#coordX').textContent===x && +el('#coordY').textContent===y,'coordinates '+angle);
     }
     assert(dial.documentElement.scrollWidth<=320,'degree lab overflow');
     convert(0,'001','002','003','004');
