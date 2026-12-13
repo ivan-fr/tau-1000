@@ -63,3 +63,17 @@ export function nearest(n,q){
   const a=abs(n), d=a/q, twice=2n*(a%q);
   return (n<0n?-1n:1n)*(d+(twice>q || (twice===q && d%2n===1n)?1n:0n));
 }
+
+// Durations are integer attoseconds. TAU remains the reference year in the paper.
+export const timeScales=Object.freeze({
+  year:TAU,week:604800n*U,day:86400n*U,hour:3600n*U,minute:60n*U,second:U
+});
+export function convertTime(duration,scale,k){
+  if(!Object.hasOwn(timeScales,scale)||![-1,-2,-3].includes(k)||duration<0n) throw Error('range');
+  const tick=timeScales[scale]/1000n**BigInt(-k);
+  const count=nearest(duration,tick);
+  const blocks=count*weight(k);
+  // Rounding at the upper boundary can carry into the fourteenth position.
+  if(blocks>=LIMIT) throw Error('timeOverflow');
+  return {blocks,rounded:count*tick,error:count*tick-duration};
+}

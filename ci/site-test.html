@@ -48,6 +48,42 @@ window.addEventListener('load',()=>{
     assert(find('#results').textContent.includes('190E-6'),'time');
     find('[data-example="3"]').click();
     assert(find('#results').textContent.includes('002E-3 852E-6'),'25 hours');
+    const choose=name=>find('input[name=scale][value='+name+']').click();
+    const before=find('#amount').value;
+    choose('day');
+    assert(find('#amount').value===before && find('#results').textContent.includes('001E+0 041E-3 667E-6'),'day, same duration');
+    assert(frame.contentWindow.location.search.includes('scale=day'),'share day');
+    find('#halfTau').click();
+    assert(find('#amount').value==='43 200' && find('#results').textContent.includes('500E-3'),'half a day');
+    choose('hour');
+    assert(find('#results').textContent.includes('012E+0'),'12 hours');
+    find('#lang').click();
+    assert(find('input[value=hour]').checked && find('#hint').textContent.includes('1 heure'),'French scale');
+    for(const name of ['year','week','day','hour','minute','second']){
+      choose(name);
+      find('#halfTau').click();
+      assert(find('#results').textContent.includes('500E-3'),'French half Tau '+name);
+    }
+    for(const width of [320,390,660,768,1024,1440,390]){
+      frame.width=width;
+      void frame.offsetWidth;
+      assert(doc().documentElement.scrollWidth<=width,'time overflow '+width);
+    }
+    find('#lang').click();
+    for(const name of ['second','minute','week','year','day']){
+      choose(name);
+      find('#oneTau').click();
+      assert(find('#results').textContent.includes('001E+0'),'one Tau '+name);
+    }
+    find('#resolution').value='ns';
+    find('#resolution').dispatchEvent(new Event('change'));
+    enter(find('#amount'),'46014');
+    assert(find('#results').textContent.includes('532E-3 569E-6 444E-9'),'day nanotaus');
+    enter(find('#amount'),'invalid');
+    choose('week');
+    assert(find('#results').hidden && find('#amount').value==='invalid','invalid input retained');
+    find('#halfTau').click();
+    assert(!find('#results').hidden && find('#results').textContent.includes('500E-3'),'valid after invalid');
     go('btc');
     assert(find('#results').textContent.includes('1 234 567 sat'),'satoshis');
     go('quiz');

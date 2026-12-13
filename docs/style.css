@@ -144,3 +144,31 @@ a.enigma-link:focus-visible { outline:3px solid #119b80; outline-offset:3px }
   .enigma-link svg:last-child { transition:transform .2s }
   .enigma-link:is(:hover,:focus-visible) svg:last-child { transform:translate(2px,-2px) }
 }
+
+/* The scale sets the duration of a Tau. The resolution sets the rounding step. */
+.scales{display:flex;align-items:center;gap:18px;border:0;padding:0;margin:0;min-width:0}
+.scales legend{float:left;font:700 19px var(--mono);letter-spacing:-.04em;padding:0}
+.scales>div{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;flex:1}
+.scales label{position:relative;cursor:pointer}
+.scales input{position:absolute;opacity:0;width:1px;height:1px}
+.scales span{display:block;text-align:center;border:1px solid var(--line);border-radius:9px;padding:10px 0;font-size:15px;font-weight:600;background:#f6f7f1}
+.scales label:hover span{border-color:var(--ink)}
+.scales :checked+span{background:var(--ink);color:white;box-shadow:inset 0 -3px var(--accent)}
+.scales :focus-visible+span{outline:3px solid #3356c9;outline-offset:2px}
+#equivalents{display:grid;grid-template-columns:1.55fr repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:16px 0 23px;font:13px/1.45 var(--mono)}
+#equivalents div{background:#f8f8f2;padding:10px 13px}
+#equivalents .chosen{background:#ffe9db}
+#equivalents dt{color:var(--muted)}
+#equivalents dd{font-weight:600;margin:3px 0 0;overflow-wrap:anywhere}
+@media(max-width:900px){
+  #equivalents{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .scales{display:block}.scales legend{float:none;margin-bottom:8px}
+}
+@media(max-width:660px){
+  .scales>div{grid-template-columns:repeat(3,1fr)}
+  .scales span{font-size:13px}
+  #equivalents{font-size:12px;margin:12px 0 17px}
+  #equivalents div{padding:7px 8px}
+}
+.rounding{display:flex;align-items:center;gap:8px;letter-spacing:0;text-transform:none;font-weight:500}
+@media(max-width:500px){.label:has(.rounding){flex-wrap:wrap;gap:6px}}

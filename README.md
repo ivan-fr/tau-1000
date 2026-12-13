@@ -16,6 +16,8 @@ The lab runs entirely in your browser and opens in English. A French version is 
 
 [Explorer](https://ivan-fr.github.io/tau-1000/#explore) · [Time in Tau](https://ivan-fr.github.io/tau-1000/#time) · [Bitcoin](https://ivan-fr.github.io/tau-1000/#btc) · [Challenges](https://ivan-fr.github.io/tau-1000/#quiz)
 
+[Time with a day as the reference](https://ivan-fr.github.io/tau-1000/?scale=day#time) maps 43 200 seconds to **500 mTau**. Switch between a year, week, day, hour, minute and second without changing the input duration. Only the time lab uses these alternative scales. The default year remains 365.2422 days. Choose mTau, µTau or nTau to set the rounding step independently.
+
 **Base 1000 = 10³** determines the block sizes. The optional checksum uses a separate modulus to detect copy errors.
 
 What if every nonzero group of three decimal digits carried its own scale?

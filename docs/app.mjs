@@ -1,4 +1,4 @@
-import {U,LIMIT,TAU,abs,weight,triplet,exponent,parts,parse,decimal,indexed,compact,check,nearest} from './math.mjs';
+import {U,LIMIT,timeScales,convertTime,abs,weight,triplet,exponent,parts,parse,decimal,indexed,compact,check} from './math.mjs?v=time-2';
 const $=id=>document.getElementById(id);
 const paths={
   explore:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
@@ -17,6 +17,16 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="c
 const modes=['explore','time','btc','quiz'];
 let fr=new URLSearchParams(location.search).get('lang')==='fr';
 let mode,unit='s',game;
+const params=new URLSearchParams(location.search);
+let scale=Object.hasOwn(timeScales,params.get('scale'))?params.get('scale'):'year';
+function saveOptions(){
+  const url=new URL(location.href);
+  if(scale==='year')url.searchParams.delete('scale');
+  else url.searchParams.set('scale',scale);
+  if(fr)url.searchParams.set('lang','fr');
+  else url.searchParams.delete('lang');
+  history.replaceState(null,'',url);
+}
 const t=(a,b)=>fr?a:b;
 const show=n=>decimal(n,fr,true);
 const data={explore:45280912n*U,time:6000n*U,btc:1234567n*10n**10n};
@@ -34,12 +44,29 @@ const examples=()=>({
 }[mode]);
 const descriptions=()=>({
   explore:[t('Explorateur','Explorer'),t('Joue avec les nombres','Play with numbers'),t('Chaque bloc a trois chiffres. Essaie 8 ou 12 pour voir 008 ou 012.','Every block has three digits. Try 8 or 12 to see 008 or 012.')],
-  time:[t('Temps','Time'),t('Le temps en Tau','Time in Tau'),t('Une année de référence, découpée en mille, un million ou un milliard de parts.','Divide one reference year into a thousand, a million or a billion parts.')],
+  time:[t('Temps','Time'),t('Le temps en Tau','Time in Tau'),t('Choisis ce que vaut un Tau. Change d’échelle pour lire la même durée en blocs de trois chiffres.','Choose how long one Tau lasts. Switch scales to read the same duration in three-digit blocks.')],
   btc:['Bitcoin',t('Du bitcoin au satoshi','Bitcoin to satoshis'),t('Explore les fractions de bitcoin et repère la limite du satoshi entier.','Explore bitcoin fractions and find the smallest whole satoshi.')],
   quiz:[t('Défis','Challenges'),t('À toi de jouer','Your turn'),t('Cinq défis pour reconnaître les blocs, les retenues et les exposants.','Five challenges on reading blocks, carrying digits and reading exponents.')]
 });
 const unitText=()=>mode==='time'?'Tau':mode==='btc'?'BTC':'';
 const valueText=n=>show(n)+(mode==='time'?' s':mode==='btc'?' BTC':'');
+const scaleLabels=()=>({
+  year:t('1 an','1 year'),week:t('1 semaine','1 week'),day:t('1 jour','1 day'),
+  hour:t('1 heure','1 hour'),minute:'1 min',second:'1 s'
+});
+function scalePicker(){
+  const options=Object.entries(scaleLabels()).map(([key,label])=>
+    '<label><input type="radio" name="scale" value="'+key+'" '+(key===scale?'checked':'')+'><span>'+label+'</span></label>');
+  return '<fieldset class="scales"><legend>1 Tau =</legend><div>'+options.join('')+
+    '</div></fieldset><dl id="equivalents" aria-live="polite"></dl>';
+}
+function showScale(){
+  const base=timeScales[scale];
+  const year=scale==='year'?t('365,2422 jours · ','365.2422 days · '):'';
+  $('equivalents').innerHTML=['Tau','mTau','µTau','nTau'].map((name,i)=>
+    '<div'+(i && i===$('resolution').selectedIndex+1?' class="chosen"':'')+'><dt>1 '+name+
+    '</dt><dd>'+(i?'':year)+show(base/1000n**BigInt(i))+' s</dd></div>').join('');
+}
 function render(){
   mode=modes.includes(location.hash.slice(1))?location.hash.slice(1):'explore';
   document.documentElement.lang=t('fr','en');
@@ -64,14 +91,24 @@ function render(){
   if(mode==='quiz'){if(!game)start();else quiz();return}
   const label=mode==='time'?t('Durée en secondes','Duration in seconds'):mode==='btc'?t('Montant en BTC','Amount in BTC'):t('Ton nombre','Your number');
   const roll=t('Au hasard','Random');
-  $('lab').innerHTML='<section class="panel"><div class="inner"><div class="label"><label for="amount">'+label+'</label>'+
-    (mode==='time'?'<select id="resolution" aria-label="'+t('Résolution','Resolution')+'"><option value="ms">mTau</option><option value="s">µTau</option><option value="ns">nTau</option></select>':'')+
+  $('lab').innerHTML='<section class="panel"><div class="inner">'+(mode==='time'?scalePicker():'')+'<div class="label"><label for="amount">'+label+'</label>'+
+    (mode==='time'?'<label class="rounding">'+t('Arrondi','Round to')+' <select id="resolution"><option value="ms">mTau</option><option value="s">µTau</option><option value="ns">nTau</option></select></label>':'')+
     '</div><div class="input"><input id="amount" autocomplete="off" spellcheck="false" maxlength="180" aria-describedby="hint" inputmode="text"><button id="random" aria-label="'+roll+'" title="'+roll+'" class="primary">'+icon('dice')+'<span>'+roll+'</span></button></div><div class="examples"><span>'+t('Essaie','Try')+'</span>'+
     examples().map((s,i)=>'<button data-example="'+i+'">'+(mode==='time'?['1 min','1 h 40 min','24 h','25 h'][i]:mode==='explore'&&i===3?'2.4E+12':show(parse(s)))+'</button>').join('')+
+    (mode==='time'?'<button id="halfTau">½ Tau</button><button id="oneTau">1 Tau</button>':'')+
     '</div><div id="body"></div></div><div id="results" class="results" aria-live="polite"></div></section>';
   if(mode==='time'){
     $('resolution').value=unit;
-    $('resolution').onchange=e=>{unit=e.target.value;read()};
+    showScale();
+    $('resolution').onchange=e=>{unit=e.target.value;showScale();read()};
+    document.querySelectorAll('input[name=scale]').forEach(radio=>radio.onchange=()=>{
+      scale=radio.value;
+      saveOptions();
+      showScale();
+      read();
+    });
+    $('halfTau').onclick=()=>update(timeScales[scale]/2n);
+    $('oneTau').onclick=()=>update(timeScales[scale]);
   }
   $('amount').oninput=read;
   $('amount').placeholder=t('Ex. 12 345,67','e.g. 12 345.67');
@@ -79,7 +116,8 @@ function render(){
   $('amount').onblur=()=>{if(!$('amount').hasAttribute('aria-invalid')) $('amount').value=show(data[mode])};
   $('random').onclick=()=>update(mode==='time'?BigInt(1+random(150000))*U:mode==='btc'?BigInt(1+random(150000000))*10n**10n:randomNumber());
   document.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>update(parse(examples()[b.dataset.example])));
-  update(data[mode]);
+  if(mode==='time'){$('amount').value=show(data.time);read()}
+  else update(data[mode]);
 }
 function randomNumber(){
   const k=random(6)-3;
@@ -96,7 +134,7 @@ function read(){
   }catch(e){
     $('amount').setAttribute('aria-invalid','true');
     $('body').innerHTML='<p class="error" role="alert" id="hint"></p>';
-    $('hint').textContent=e.message==='range'?t('Utilise moins de 10²¹ en valeur absolue et au plus 18 décimales.','Use a magnitude below 10²¹ with up to 18 fractional digits.'):e.message==='negative'?t('Entre une valeur positive ou nulle.','Enter a nonnegative amount.'):t('Essaie 12,008405 ou 012E+0 008E-3 405E-6. Point et virgule indiquent les décimales.','Try 12.008405 or 012E+0 008E-3 405E-6. A point or comma marks decimals.');
+    $('hint').textContent=e.message==='timeOverflow'?t('L’arrondi atteint 10²¹ Tau. Réduis la durée ou change d’échelle.','Rounding reaches 10²¹ Tau. Reduce the duration or change scales.'):e.message==='range'?t('Utilise moins de 10²¹ en valeur absolue et au plus 18 décimales.','Use a magnitude below 10²¹ with up to 18 fractional digits.'):e.message==='negative'?t('Entre une valeur positive ou nulle.','Enter a nonnegative amount.'):t('Essaie 12,008405 ou 012E+0 008E-3 405E-6. Point et virgule indiquent les décimales.','Try 12.008405 or 012E+0 008E-3 405E-6. A point or comma marks decimals.');
     $('results').hidden=true;
   }
 }
@@ -104,6 +142,7 @@ function result(label,value,copy=false){
   return '<div class="result"><span>'+label+'</span><strong>'+value+'</strong>'+(copy?'<button class="copy" aria-label="'+t('Copier','Copy')+' '+label+'">'+icon('copy')+'</button>':'')+'</div>';
 }
 function update(n,replace=true){
+  const measured=mode==='time'?convertTime(n,scale,{ms:-1,s:-2,ns:-3}[unit]):null;
   data[mode]=n;
   const input=$('amount');
   input.removeAttribute('aria-invalid');
@@ -111,11 +150,11 @@ function update(n,replace=true){
   document.querySelectorAll('[data-example]').forEach(b=>b.classList.toggle('active',parse(examples()[b.dataset.example])===n));
   let x=n, output='',tip=t('Utilise + et − ou clique sur un bloc pour changer sa valeur.','Use + and − or click a block to change its value.');
   if(mode==='time'){
-    const k={ms:-1,s:-2,ns:-3}[unit], tick=TAU/(1000n**BigInt(-k)), count=nearest(n,tick);
-    x=count*weight(k);
-    const error=count*tick-n;
-    output=result(t('Durée arrondie','Rounded duration'),show(count*tick)+' s')+result(t('Erreur signée','Signed error'),(error>0n?'+':'')+show(error)+' s');
-    tip=t('1 Tau = 365,2422 jours par convention. Arrondi au pas choisi, au pair en cas d’égalité.','1 Tau = 365.2422 days by convention. Rounded to the selected step, ties to even.');
+    const {rounded,error}=measured;
+    x=measured.blocks;
+    output=result(t('Durée arrondie','Rounded duration'),show(rounded)+' s')+result(t('Erreur signée','Signed error'),(error>0n?'+':'')+show(error)+' s');
+    tip='1 Tau = '+scaleLabels()[scale]+' · '+show(timeScales[scale])+' s. '+
+      t('Arrondi au pas choisi, au pair en cas d’égalité.','Rounded to the selected step, ties to even.');
   }
   if(mode==='btc'){
     const sat=10n**10n;
@@ -212,7 +251,7 @@ function quiz(){
 }
 $('lang').onclick=()=>{
   fr=!fr;
-  history.replaceState(null,'','?lang='+t('fr','en')+location.hash);
+  saveOptions();
   render();
 };
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
