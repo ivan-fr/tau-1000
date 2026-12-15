@@ -23,7 +23,7 @@ h1,h2,h3,p{margin:0}
 h1{font-size:clamp(34px,4vw,48px);line-height:1.13;letter-spacing:-.05em}
 .intro p{color:var(--mute);margin-top:7px}
 .formula,code{font:15px/1.55 var(--mono);color:var(--mint)}
-.formula{border-left:2px solid var(--mint);padding-left:15px}
+.formula{white-space:pre;border-left:2px solid var(--mint);padding-left:15px}
 .panel{background:var(--card);border-radius:18px;border:1px solid var(--rule);overflow:hidden}
 .instrument{display:grid;grid-template-columns:46% 54%;box-shadow:0 20px 70px #0002}
 section,div,form{min-width:0}
@@ -171,7 +171,7 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 <a class="back" href="../">← Back to the lab</a>
 </header>
 <main>
-<div class="intro row"><div><h1>Degree lab</h1><p>Degrees increase counterclockwise from East. Compass offsets turn left (+) or right (−).</p></div><div class="formula">1° = 1 000 m°<br>1 m° = 1 000 µ°<br>1 µ° = 1 000 n°</div></div>
+<div class="intro row"><div><h1>Degree lab</h1><p>Degrees increase counterclockwise from East. Compass offsets turn left (+) or right (−).</p></div><div class="formula">001°   = 001 000 m°<br>001 m° = 001 000 µ°<br>001 µ° = 001 000 n°</div></div>
 <section class="panel hybrid" aria-label="Hybrid notation">
 <div class="measure">
  <div class="row"><h2>Compass ± offset</h2><output id="bearing"></output></div>
