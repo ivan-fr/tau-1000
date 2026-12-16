@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Degree lab · Tau-1000</title>
 <meta name="description" content="Read angles in degrees, millidegrees, microdegrees and nanodegrees. Move left or right from a familiar heading and practice base-1000 arithmetic.">
 <style>
@@ -163,19 +163,115 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 @media(max-width:510px){.fine>*{font-size:12px}#orbit .math{font-size:20px}#headingLine.long{font-size:17px}#degs{font-size:14px}.equivalent{flex-wrap:wrap}}
 .readout.long div:first-child{font-size:clamp(12px,1.35vw,15px);letter-spacing:-.06em;align-self:center}
 @media(max-width:510px){.readout.long div:first-child{font-size:3vw}.modes button{min-height:44px}}
+
+/* Responsive controls and accessible keyboard paths, including offline use. */
+:root{--edge:max(3vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+body{padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}
+header,main,footer{width:min(1160px,100% - 2*var(--edge))}
+header{height:auto;min-height:66px;flex-wrap:wrap;padding-block:6px}
+.sr,.skip:not(:focus){position:absolute;overflow:hidden;clip-path:inset(50%);white-space:nowrap;width:1px;height:1px}
+.skip:focus{position:fixed;top:max(8px,env(safe-area-inset-top));left:var(--edge);background:var(--mint);color:#061513;z-index:5;padding:12px;border-radius:8px}
+:focus-visible{outline:3px solid #ffca80;outline-offset:2px}
+a,button,input,select,summary,#copy,#headings button,#offsetExamples button,.modes button,#presets button,input[type=range]{min-height:44px;touch-action:manipulation;scroll-margin-block:1.75rem}
+a{display:inline-flex;align-items:center}
+summary{padding-block:10px}
+button,input,select{border-color:#68819a}
+button{min-width:44px}
+button[aria-pressed=true]{box-shadow:inset 0 -3px var(--mint)}
+input[aria-invalid=true]{border:2px solid #ffae83}
+#headings button,#offsetExamples button,#presets button,.modes button,#copy,#random,.accent,.fine button,#zero{font-size:.875rem}
+input,select,#range,#op,#fallback,select#step{font-size:max(16px,1rem)}
+.row,.flex,.modes{flex-wrap:wrap}
+.modes button{flex:1 1 7rem}
+#range{flex:1 1 12rem;max-width:100%}
+#random{flex:1 0 auto}
+.entries label{min-width:0}
+#orbit{touch-action:pinch-zoom}
+.note,#hybridHelp,#direction,#offsetBlocks,#canonical,.back,.trig summary,.entries label{font-size:.875rem;line-height:1.5}
+.intro p{font-size:1rem}
+#hybridForm input{min-width:0}
+.formula{white-space:pre-wrap;overflow-wrap:anywhere}
+h1,h2,h3,.note,output,.formula span,.coords b,#steps,button{overflow-wrap:anywhere}
+.formula span{white-space:normal}
+#slider{touch-action:pan-y pinch-zoom}
+#slider:focus-visible{outline-offset:0}
+#step{padding:4px}
+#headings,#presets,.entries,.fine,#offsetExamples{gap:8px}
+#presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#presets button{padding-inline:3px}
+#offsetExamples button{flex:1 1 auto;padding-inline:6px}
+#expression{padding-inline:8px}
+@media(min-width:761px) and (max-width:860px){
+ header,main,footer{max-width:none}
+ .instrument{grid-template-columns:45% 55%}
+ .work{grid-template-columns:1fr 1fr}
+ .dial{border-bottom:0;border-right:1px solid var(--rule);justify-content:center;gap:22px}
+ .readout div{font-size:clamp(24px,3.8vw,33px)}
+ .readout.long div{font-size:22px}
+ .totals{grid-template-columns:1fr}
+ .totals div{display:flex;justify-content:space-between}
+}
+@media(max-width:760px){
+ .dial,.console,.calc,.hybrid{padding:clamp(12px,4vw,20px)}
+ .dial,.console{gap:16px}
+ .hybrid .controls{gap:12px}
+ #hybridForm{display:grid;grid-template-columns:1fr}
+ #hybridForm input{width:100%}
+ #headingLine span{white-space:normal}
+ #offsetExamples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #offsetExamples button:last-child{margin:0}
+ .totals div{gap:8px}
+ .readout.long div:first-child{font-size:clamp(12px,3vw,16px)}
+}
+@media(max-width:380px){
+ .entries{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fine{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #step{grid-column:span 2}
+ .readout.long{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 0}
+ .readout.long div:nth-child(even):after{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(prefers-contrast:more){:root{--mute:#e4ecff;--rule:#879ab3}input,button,select{border-color:currentColor}}
+@media(forced-colors:active){
+ :focus-visible{outline-color:Highlight}
+ [aria-pressed=true]{border:2px solid Highlight}
+ #orbit text{fill:CanvasText}
+ #orbit path,#orbit line,#orbit circle{stroke:CanvasText}
+}
+.console,.work>div{container-type:inline-size}
+#presets{grid-template-columns:repeat(3,minmax(0,1fr))}
+#range{width:100%;min-width:0;max-width:100%;flex-basis:15rem;text-overflow:ellipsis}
+#random{max-width:100%}
+@container(max-width:22rem){
+ .console .flex{display:grid;grid-template-columns:minmax(0,1fr)}
+ .entries{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container(max-width:14rem){
+ .modes button{flex-basis:100%}
+ .entries{grid-template-columns:1fr}
+ #presets{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:1020px){
+ .fine{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #step{grid-column:span 2}
+}
 </style>
 </head>
 <body>
+<a class="skip" href="#expression">Skip to compass input</a>
+<a class="skip" href="#slider">Skip to degree dial</a>
+<a class="skip" href="#op">Skip to arithmetic</a>
 <header>
 <a class="brand" href="../"><svg width="32" height="32" viewBox="0 0 40 40" stroke="#101822" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path fill="#ff783f" d="M3 11 20 2l17 9v18l-17 9-17-9Z"/><path fill="#ffb584" d="M3 11 20 2l17 9-17 9Z"/><path fill="#eb5627" d="M3 11l17 9v18L3 29Z"/><path d="m11 7 18 9v18M3 20l17 9 17-9M11 33V15l18-8" fill="none"/></svg>Tau-1000</a>
 <a class="back" href="../">← Back to the lab</a>
 </header>
 <main>
+<span id="spoken" class="sr" role="status" aria-atomic="true"></span>
 <div class="intro row"><div><h1>Degree lab</h1><p>Degrees increase counterclockwise from East. Compass offsets turn left (+) or right (−).</p></div><div class="formula">001°   = 001 000 m°<br>001 m° = 001 000 µ°<br>001 µ° = 001 000 n°</div></div>
 <section class="panel hybrid" aria-label="Hybrid notation">
 <div class="measure">
- <div class="row"><h2>Compass ± offset</h2><output id="bearing"></output></div>
- <output id="headingLine"></output>
+ <div class="row"><h2>Compass ± offset</h2><output aria-live="off" id="bearing"></output></div>
+ <output aria-live="off" id="headingLine"></output>
  <div id="direction"></div>
  <div id="offsetBlocks"></div>
 </div>
@@ -185,7 +281,7 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
   <input id="expression" aria-label="Heading and signed offset in degree blocks" autocomplete="off" spellcheck="false" maxlength="96" aria-describedby="hybridHelp" placeholder="N + 500 m°">
   <button class="accent" type="submit">Set angle</button>
  </form>
- <div id="hybridHelp" class="note" role="status"></div>
+ <div id="hybridHelp" class="note"></div>
  <div id="offsetExamples" role="group" aria-label="Offset examples">
   <button data-example="+ 500 m°">↶ +500 m°</button>
   <button data-example="- 250 m°">↷ −250 m°</button>
@@ -222,24 +318,24 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 <g id="ticks"></g>
 <g id="dot"><circle r="18" fill="#69f2ca" opacity=".18"/><circle r="9" stroke="#e8fff9" stroke-width="2" fill="#32d6aa"/></g>
 </svg>
-<div class="track"><input id="slider" type="range" min="0" max="360000000000" step="1" aria-label="Angle in nanodegrees"><div class="row"><span>0°</span><span id="position"></span><span>360°</span></div></div>
+<div class="track"><input id="slider" type="range" min="0" max="360000000000" step="1" aria-label="Angle in degrees" aria-describedby="dialHelp"><div class="row"><span>0°</span><span id="position"></span><span>360°</span></div></div>
 <div class="fine"><select id="step" aria-label="Fine adjustment step"><option value="1000000000">1°</option><option value="1000000" selected>1 m°</option><option value="1000">1 µ°</option><option value="1">1 n°</option></select><button id="left">↶ Left +</button><button id="right">Right − ↷</button></div>
-<div class="note">Drag the point or tap a degree label. Use the buttons to move one step at a time.</div>
+<div id="dialHelp" class="note">Drag the point or tap a degree label. On the slider, use the arrows for the selected step, Page Up or Page Down for 15°, and Home or End for 0° or 360°.</div>
 <details class="trig"><summary>Coordinates on the circle</summary><div class="coords"><div><span>x = cos θ</span><b id="coordX"></b></div><div><span>y = sin θ</span><b id="coordY"></b></div></div></details>
 </section>
 <section class="console">
 <div><div class="row"><h2><span>02</span>Angle blocks</h2><button id="copy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M4 13H2V2h10v2"/></svg><span>Copy measure</span></button></div>
-<div class="readout" id="value"></div>
+<div class="readout" id="value" tabindex="-1"></div>
 <div id="canonical"></div>
 <input id="fallback" hidden readonly aria-label="Copy this measurement manually">
 </div>
-<div class="row equivalent"><span class="label">Decimal degrees</span><output id="degs"></output></div>
+<div class="row equivalent"><span class="label">Decimal degrees</span><output aria-live="off" id="degs"></output></div>
 <div class="editor">
-<div class="modes" id="modes"><button aria-pressed="true">Degree blocks</button><button aria-pressed="false">Decimal degrees</button></div>
-<div id="fields"></div><div id="hint" class="note" role="status"></div>
+<div class="modes" id="modes" role="group" aria-label="Angle input mode"><button aria-pressed="true">Degree blocks</button><button aria-pressed="false">Decimal degrees</button></div>
+<div id="fields"></div><div id="hint" class="note"></div>
 </div>
-<div><div class="row"><h3>Presets</h3></div><div id="presets"></div>
-<div class="flex"><select id="range" aria-label="Random angle range"><option value="turn">Full turn · 0° to 360°</option><option value="m">1–999 m°</option><option value="u">1–999 µ°</option><option value="n">1–999 n°</option></select>
+<div><div class="row"><h3>Presets</h3></div><div id="presets" role="group" aria-label="Angle presets"></div>
+<div class="flex"><select id="range" aria-label="Random angle range"><option value="turn">0° – 360°</option><option value="m">1–999 m°</option><option value="u">1–999 µ°</option><option value="n">1–999 n°</option></select>
 <button id="random"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h3c4 0 6 10 10 10h3m-3-3 3 3-3 3M2 15h3c4 0 6-10 10-10h3m-3-3 3 3-3 3"/></svg>Random</button></div></div>
 <div class="editor"><h3>Integer totals · nearest unit</h3>
 <div class="totals" id="totals"></div>
@@ -253,7 +349,7 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 <div><h3>Angle A</h3><div id="a" class="entries"></div></div>
 <div class="row"><select id="op" aria-label="Operation"><option value="+">+ Add</option><option value="-">− Subtract</option><option value="*">× Integer</option></select><button id="example">Example</button></div>
 <div id="second"><h3>Angle B</h3><div id="b" class="entries"></div></div>
-<label id="scalar" class="labeled" hidden>Signed integer multiplier<input id="factor" value="3" maxlength="10" inputmode="text"></label>
+<label id="scalar" class="labeled" hidden>Signed integer multiplier<input id="factor" aria-describedby="result" value="3" maxlength="10" inputmode="text"></label>
 <p class="note">Use the displayed blocks to calculate exactly to the nanodegree. The result keeps all turns.</p>
 </div>
 <div>
@@ -309,13 +405,16 @@ function writeBlocks(el,n){
 }
 function makeBlocks(el,name){
  el.className='entries';
- el.innerHTML=units.map((u,i)=>'<label>'+u+'<input autocomplete="off" inputmode="numeric" aria-label="'+name+' '+u+'" maxlength="'+(i?3:9)+'"></label>').join('');
+ el.innerHTML=units.map((u,i)=>'<label>'+u+'<input autocomplete="off" inputmode="numeric" aria-label="'+name+' '+u+'" aria-describedby="'+(name==='Angle'?'hint':'result')+'" maxlength="'+(i?3:9)+'"></label>').join('');
 }
 function readBlocks(el){
  let n=0n;
  for(const [i,input] of Array.from(el.querySelectorAll('input')).entries()){
-  if(!/^\d{1,9}$/.test(input.value)||(i&&input.value.length>3))
+  input.removeAttribute('aria-invalid');
+  if(!/^\d{1,9}$/.test(input.value)||(i&&input.value.length>3)){
+   input.setAttribute('aria-invalid','true');
    throw Error('Enter whole degrees and three-digit subdivisions from 000 to 999.');
+  }
   n=1000n*n+BigInt(input.value);
  }
  return n;
@@ -416,12 +515,12 @@ function applyHybrid(text){
  }catch(e){
   $('hybridHelp').textContent=e.message;
   $('hybridHelp').classList.add('error');
-  $('expression').setAttribute('aria-invalid','true');
+  announce(e.message);$('expression').setAttribute('aria-invalid','true');$('expression').focus();
  }
 }
 for(const h of headings){
- const b=document.createElement('button');b.value=h;b.textContent=letter(h);b.title=axes[h/90];
- b.onclick=()=>{heading=h;hybridView(current);$('fallback').hidden=true};
+ const b=document.createElement('button');b.value=h;b.textContent=letter(h);b.title=axes[h/90];b.setAttribute('aria-label',letter(h)+' — '+b.title+' '+h+'°');
+ b.onclick=()=>{heading=h;hybridView(current);announce($('headingLine').textContent);$('fallback').hidden=true};
  $('headings').append(b);
 }
 $('hybridForm').onsubmit=e=>{
@@ -457,16 +556,22 @@ function fields(){
  if(!mode)makeBlocks($('fields'),'Angle');
  else{
   $('fields').className='single';
-  $('fields').innerHTML='<input aria-label="Decimal degrees" inputmode="decimal" maxlength="20" autocomplete="off"><span>°</span>';
+  $('fields').innerHTML='<input aria-describedby="hint" aria-label="Decimal degrees" inputmode="decimal" maxlength="20" autocomplete="off"><span>°</span>';
  }
  sync();
 }
 function sync(){
  const el=$('fields');
+ el.querySelectorAll('input').forEach(input=>input.removeAttribute('aria-invalid'));
  if(!mode)writeBlocks(el,current.n);
  else el.querySelector('input').value=current.deg;
  $('hint').textContent=tips[mode];$('hint').classList.remove('error');
  $('copy').disabled=false;$('load').disabled=false;
+}
+let speechTimer;
+function announce(text){
+ clearTimeout(speechTimer);
+ speechTimer=setTimeout(()=>$('spoken').textContent=text,350);
 }
 function render(a,manual=false){
  current=a;
@@ -486,6 +591,7 @@ function render(a,manual=false){
   return '<div><span>'+u+(a.n%unit?' <b>≈</b>':'')+'</span><output>'+group((a.n+unit/2n)/unit)+'</output></div>';
  }).join('');
  draw(a.pos);hybridView(a);
+ if(document.activeElement!==$('slider')&&document.activeElement!==document.body)announce(a.deg+' degrees, '+$('headingLine').textContent);
  for(const b of $('presets').children)b.setAttribute('aria-pressed',String(b.dataset.deg===a.deg));
  $('fallback').hidden=true;
  if(!manual)sync();
@@ -496,19 +602,28 @@ for(const d of presets){
  $('presets').append(b);
 }
 Array.from($('modes').children).forEach((btn,i)=>btn.onclick=()=>{mode=i;fields()});
-$('fields').oninput=()=>{
+$('fields').oninput=e=>{
  try{
   const a=mode?fromN(parse($('fields').querySelector('input').value)):fromN(readBlocks($('fields')));
-  render(a,true);
+  e.target.removeAttribute('aria-invalid');render(a,true);
   $('hint').textContent=tips[mode];$('hint').classList.remove('error');
   $('copy').disabled=false;$('load').disabled=false;
  }catch(err){
+  announce(err.message);if(mode)e.target.setAttribute('aria-invalid','true');
   $('hint').textContent=err.message+' Showing the last valid angle.';$('hint').classList.add('error');
   $('copy').disabled=true;$('load').disabled=true;
  }
 };
 $('fields').onfocusout=e=>{
  if(!mode&&/^\d{1,3}$/.test(e.target.value))e.target.value=pad(e.target.value);
+};
+$('slider').onkeydown=e=>{
+ const step=BigInt($('step').value);
+ const delta={ArrowLeft:-step,ArrowDown:-step,ArrowUp:step,ArrowRight:step,PageUp:15n*N,PageDown:-15n*N}[e.key];
+ if(delta===undefined)return;
+ e.preventDefault();
+ const n=BigInt(e.target.value)+delta;
+ render(fromN(n<0n?0n:n>END?END:n));
 };
 $('slider').oninput=e=>render(fromN(BigInt(e.target.value)));
 $('random').onclick=()=>{
@@ -575,7 +690,11 @@ function calculate(){
  $('second').hidden=op==='*';$('scalar').hidden=op!=='*';
  try{
   const a=readBlocks($('a'));
-  if(op==='*'&&!/^[+-]?\d{1,9}$/.test($('factor').value))throw Error('Use an integer with at most nine digits.');
+  $('factor').removeAttribute('aria-invalid');
+  if(op==='*'&&!/^[+-]?\d{1,9}$/.test($('factor').value)){
+   $('factor').setAttribute('aria-invalid','true');
+   throw Error('Use an integer with at most nine digits.');
+  }
   const b=op==='*'?BigInt($('factor').value):readBlocks($('b'));
   const r=arithmetic(a,b,op);result=r.signed;
   $('result').textContent=compact(result);
@@ -596,7 +715,7 @@ for(const id of ['a','b','factor'])$(id).oninput=calculate;
 $('op').onchange=calculate;$('example').onclick=example;
 $('load').onclick=()=>{writeBlocks($('a'),current.n);calculate()};
 $('use').onclick=()=>{
- mode=0;fields();render(fromN(result));$('value').scrollIntoView({block:'center'});
+ mode=0;fields();render(fromN(result));$('value').focus({preventScroll:true});$('value').scrollIntoView({block:'center'});
 };
 // One plain-text record, with a manual fallback for file:// or denied clipboard access.
 function measurementLine(){
@@ -606,7 +725,7 @@ function measurementLine(){
 let reset;
 $('copy').onclick=async()=>{
  const text=measurementLine(),caption=$('copy').querySelector('span');
- try{await navigator.clipboard.writeText(text);caption.textContent='Copied ✓'}
+ try{await navigator.clipboard.writeText(text);caption.textContent='Copied ✓';announce('Measurement copied')}
  catch{const box=$('fallback');box.hidden=false;box.value=text;box.select();caption.textContent='Copy manually'}
  clearTimeout(reset);reset=setTimeout(()=>caption.textContent='Copy measure',2000);
 };

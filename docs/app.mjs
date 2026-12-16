@@ -67,10 +67,27 @@ function showScale(){
     '<div'+(i && i===$('resolution').selectedIndex+1?' class="chosen"':'')+'><dt>1 '+name+
     '</dt><dd>'+(i?'':year)+show(base/1000n**BigInt(i))+' s</dd></div>').join('');
 }
+function focusQuestion(){
+  const heading=$('lab').querySelector('h2')
+  heading.tabIndex=-1
+  heading.focus()
+}
+$('skip').onclick=e=>{
+  e.preventDefault()
+  const target=$('amount')||$('lab').querySelector('h2')
+  if(target.id==='amount')target.focus()
+  else focusQuestion()
+  $('lab').scrollIntoView({block:'start'})
+}
 function render(){
   mode=modes.includes(location.hash.slice(1))?location.hash.slice(1):'explore';
   document.documentElement.lang=t('fr','en');
   const pages=descriptions();
+  $('live').textContent=''
+  $('skip').textContent=t('Aller au laboratoire','Skip to the lab')
+  $('nav').setAttribute('aria-label',t('Laboratoires','Labs'))
+  $('lang').setAttribute('aria-label',t('EN · Switch to English','FR · Passer en français'))
+  $('lang').lang=t('en','fr')
   document.title='Tau-1000 · '+pages[mode][0];
   $('nav').innerHTML=modes.map(key=>'<a href="#'+key+'" '+(key===mode?'aria-current="page"':'')+'>'+icon(key)+pages[key][0]+'</a>').join('');
   $('lang').innerHTML=icon('globe')+t('EN','FR');
@@ -147,7 +164,7 @@ function update(n,replace=true){
   const input=$('amount');
   input.removeAttribute('aria-invalid');
   if(replace) input.value=show(n);
-  document.querySelectorAll('[data-example]').forEach(b=>b.classList.toggle('active',parse(examples()[b.dataset.example])===n));
+  document.querySelectorAll('[data-example]').forEach(b=>{const selected=parse(examples()[b.dataset.example])===n;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))});
   let x=n, output='',tip=t('Utilise + et − ou clique sur un bloc pour changer sa valeur.','Use + and − or click a block to change its value.');
   if(mode==='time'){
     const {rounded,error}=measured;
@@ -176,16 +193,35 @@ function update(n,replace=true){
     el.querySelectorAll('button').forEach(b=>b.onclick=()=>{
       change(b.dataset.step);
       const next=document.querySelector('[data-index="'+k+'"] [data-step="'+b.dataset.step+'"]');
-      if(next)next.focus({preventScroll:true});
+      const replacement=next&&!next.disabled?next:document.querySelector('[data-index="'+k+'"] input')||$('amount');
+      replacement.focus();
+      $('live').textContent=valueText(data[mode]);
     });
     field.onfocus=()=>field.select();
-    field.oninput=()=>field.setCustomValidity(/^[0-9]{1,3}$/.test(field.value)?'':t('De 0 à 999','0 to 999'));
+    field.oninput=()=>{
+      const valid=/^[0-9]{1,3}$/.test(field.value)
+      field.setCustomValidity(valid?'':t('De 0 à 999','0 to 999'))
+      field.setAttribute('aria-invalid',String(!valid))
+    };
     field.onkeydown=e=>{
-      if(e.key==='Enter'&&field.reportValidity())field.blur();
-      if(e.key==='Escape'){field.value=field.defaultValue;field.blur()}
+      if(e.key==='Tab'&&field.validity.valid&&Number(field.value)!==Number(field.defaultValue)){
+        e.preventDefault()
+        field.blur()
+        const side=e.shiftKey?-1:1
+        const adjacent=document.querySelector('[data-index="'+k+'"] [data-step="'+side+'"]:enabled')
+        ;(adjacent||document.querySelector('[data-index="'+k+'"] input')||$('amount')).focus()
+      }
+      if(e.key==='Enter'&&field.reportValidity()){
+        e.preventDefault()
+        field.blur()
+        const replacement=document.querySelector('[data-index="'+k+'"] input')||$('amount')
+        replacement.focus()
+        $('live').textContent=valueText(data[mode])
+      }
+      if(e.key==='Escape'){field.value=field.defaultValue;field.setCustomValidity('');field.removeAttribute('aria-invalid');field.select()}
     };
     field.onblur=()=>{
-      if(!field.validity.valid){field.value=field.defaultValue;field.setCustomValidity('');return}
+      if(!field.validity.valid){field.value=field.defaultValue;field.setCustomValidity('');field.removeAttribute('aria-invalid');return}
       const delta=Number(field.value)-Number(field.defaultValue);
       if(delta)change(delta);
       else field.value=field.defaultValue;
@@ -200,8 +236,8 @@ function update(n,replace=true){
     t('À signe et unité fixés, cette clé détecte toute modification d’un bloc ou tout échange de deux blocs différents entre les indices −6 et +6. Elle ne couvre pas toutes les erreurs multiples.','With a fixed sign and unit, this check detects any single changed block or swap of unequal blocks in positions −6 to +6. It cannot catch all multiple errors.')+'</p></details>':'');
   document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{
     const source=b.previousElementSibling;
-    try{await navigator.clipboard.writeText(source.textContent);b.innerHTML=icon('yes');setTimeout(()=>b.innerHTML=icon('copy'),1500)}
-    catch{const r=document.createRange();r.selectNodeContents(source);const s=window.getSelection();s.removeAllRanges();s.addRange(r)}
+    try{await navigator.clipboard.writeText(source.textContent);b.innerHTML=icon('yes');$('live').textContent=t('Valeur copiée','Value copied');setTimeout(()=>b.innerHTML=icon('copy'),1500)}
+    catch{const r=document.createRange();r.selectNodeContents(source);const s=window.getSelection();s.removeAllRanges();s.addRange(r);$('live').textContent=t('Texte sélectionné. Copie-le manuellement.','Text selected. Copy it manually.')}
   });
 }
 function shuffle(a){
@@ -228,7 +264,7 @@ function quiz(){
   const score=answers.filter((v,i)=>v===rounds[i].values[0]).length;
   if(index===rounds.length){
     $('lab').innerHTML='<section class="panel inner"><div class="question"><h2>'+t('Ton score','Your score')+'</h2><div class="prompt">'+score+' / 5</div></div><div class="row"><p>'+t('Encore une série avec de nouveaux nombres ?','Try another round with new numbers?')+'</p><button id="restart" class="primary">'+t('Rejouer','Play again')+'</button></div></section>';
-    $('restart').onclick=start;return;
+    $('restart').onclick=()=>{start();focusQuestion()};return;
   }
   const q=rounds[index],x=q.values[0],answered=answers.length>index,ok=answers[index]===x;
   const label=[
@@ -246,13 +282,13 @@ function quiz(){
     t('Entre E-3 et E-9, les trois chiffres du bloc E-6 sont nuls.','Between E-3 and E-9, the three E-6 digits are zero.'),
     t('Quatre groupes de trois zéros donnent 10¹².','Four groups of three zeros make 10¹².')][index];
   $('lab').innerHTML='<section class="panel inner"><div class="topline"><span class="step">'+t('Défi ','Round ')+(index+1)+' / 5</span><div class="dots">'+rounds.map((r,i)=>'<i class="'+(i<answers.length?(answers[i]===r.values[0]?'right':'wrong'):index===i?'current':'')+'"></i>').join('')+'</div><span class="tag">Score '+score+'/5</span></div><div class="question"><h2>'+label+'</h2><div class="prompt">'+prompt+'</div></div><div class="choices">'+q.options.map((v,i)=>'<button data-answer="'+i+'" class="choice '+(answered?(v===x?'right':v===answers[index]?'wrong':''):'')+'" '+(answered?'disabled':'')+'>'+format(v)+'</button>').join('')+'</div><div class="feedback" aria-live="polite">'+(answered?'<p><b>'+(ok?t('Bravo ! ','Correct! '):t('Réponse : ','Answer: '))+format(x)+'</b> · '+why+'</p><button id="next" class="primary">'+(index===4?t('Voir le score','See score'):t('Suite','Next'))+icon('next')+'</button>':'')+'</div></section>';
-  document.querySelectorAll('[data-answer]').forEach(btn=>btn.onclick=()=>{game.answers.push(q.options[btn.dataset.answer]);quiz();$('next').focus({preventScroll:true})});
-  if(answered)$('next').onclick=()=>{game.index++;quiz()};
+  document.querySelectorAll('[data-answer]').forEach(btn=>btn.onclick=()=>{game.answers.push(q.options[btn.dataset.answer]);quiz();const explanation=document.querySelector('.feedback p');explanation.id='answerFeedback';$('next').setAttribute('aria-describedby',explanation.id);$('next').focus()});
+  if(answered)$('next').onclick=()=>{game.index++;quiz();focusQuestion()};
 }
 $('lang').onclick=()=>{
   fr=!fr;
   saveOptions();
   render();
 };
-window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{render();$('title').focus({preventScroll:true});window.scrollTo(0,0)});
 render();

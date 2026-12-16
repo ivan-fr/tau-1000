@@ -18,10 +18,16 @@ window.addEventListener('load',()=>{
     assert(doc().documentElement.lang==='en','default language');
     assert(find('#title').textContent==='Play with numbers.','explorer');
     assert(doc().documentElement.scrollWidth<=390,'mobile overflow');
+    find('#skip').click();
+    assert(doc().activeElement===find('#amount'),'skip navigation');
     const link=find('header a#angles');
     assert(link?.textContent==='Degree lab ↗' && link.getAttribute('href')==='angles/','header degree lab');
     for(const width of [320,390,768,1024,1440,390]){
       frame.width=width;
+      for(const selector of ['#lang','#random','.examples button','.stepper','.copy','nav a']){
+        const r=find(selector).getBoundingClientRect();
+        assert(r.width>=44 && r.height>=44,'touch size '+selector+' at '+width);
+      }
       const box=link.getBoundingClientRect();
       assert(box.width>0 && box.left>=0 && box.right<=width && box.bottom<=find('header').getBoundingClientRect().bottom,'header link '+width);
     }
@@ -33,6 +39,7 @@ window.addEventListener('load',()=>{
     enter(find('#amount'),'999');
     find('[data-step="1"]').click();
     assert(find('strong').textContent==='001E+3','carry');
+    assert(doc().activeElement===find('#amount'),'focus after carry');
     enter(find('#amount'),'012E+0 008E-3 405E-6');
     assert(find('.check').textContent.includes('723'),'check');
     find('#lang').click();
@@ -91,7 +98,9 @@ window.addEventListener('load',()=>{
       assert(new Set([...doc().querySelectorAll('.choice')].map(x=>x.textContent)).size===4,'distinct choices');
       find('.choice').click();
       assert(doc().querySelectorAll('.choice.right').length===1,'one answer');
+      assert(doc().activeElement===find('#next') && find('#next').getAttribute('aria-describedby')==='answerFeedback','feedback focus');
       find('#next').click();
+      assert(doc().activeElement===find('.question h2'),'focus next question');
     }
     find('#restart').click();
     assert(find('.choice'),'restart');
@@ -149,6 +158,17 @@ window.addEventListener('load',()=>{
       assert(+el('#coordX').textContent===x && +el('#coordY').textContent===y,'coordinates '+angle);
     }
     assert(dial.documentElement.scrollWidth<=320,'degree lab overflow');
+    enter(el('#slider'),'0');
+    el('#step').value='1000000';
+    for(const key of ['PageUp','ArrowRight'])el('#slider').dispatchEvent(new KeyboardEvent('keydown',{key}));
+    assert(el('#degs').textContent==='15.001°','keyboard slider increments');
+    for(const width of [320,390,768,1024,1440]){
+      document.querySelector('#angles').width=width;
+      assert(dial.documentElement.scrollWidth<=width,'degree overflow '+width);
+      for(const selector of ['#slider','#left','#headings button','#copy','#presets button']){
+        assert(el(selector).getBoundingClientRect().height>=44,'degree target '+selector);
+      }
+    }
     convert(0,'001','002','003','004');
     assert(el('#degs').textContent==='1.002003004°','blocks');
     convert(1,'89.987655');
