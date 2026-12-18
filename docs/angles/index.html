@@ -127,7 +127,7 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 .hybrid{margin-bottom:18px;padding:20px 26px;background:linear-gradient(112deg,#16222f,#101922 75%);display:grid;grid-template-columns:46% 54%;align-items:center}
 .hybrid .measure{padding-right:22px}
 #headingLine{font:600 clamp(26px,3vw,39px)/1.32 var(--mono);letter-spacing:-.04em;color:var(--mint);overflow-wrap:anywhere;display:block;margin:7px 0}
-#headingLine.long{font-size:clamp(17px,2vw,24px)}
+
 #headingLine b,.axisKey{color:var(--amber)}
 #headingLine i{color:var(--ink);font-style:normal}
 #offsetBlocks{font:13px/1.6 var(--mono);color:var(--mute);overflow-wrap:anywhere}
@@ -148,19 +148,19 @@ footer{padding:20px 0;border-top:1px solid var(--rule);flex-wrap:wrap;margin-top
 #offsetExamples button{font-family:var(--mono);min-height:32px;font-size:13px;padding:4px 10px}
 #offsetExamples button:last-child{margin-left:auto}
 @media(max-width:1020px){.hybrid{padding:18px}.hybrid .controls{padding-left:6px}#headings button{font-size:12px}}
-@media(max-width:860px){.hybrid{grid-template-columns:1fr;gap:16px}.hybrid .measure,.hybrid .controls{padding:0}#headingLine{font-size:32px}#headingLine.long{font-size:20px}}
+@media(max-width:860px){.hybrid{grid-template-columns:1fr;gap:16px}.hybrid .measure,.hybrid .controls{padding:0}#headingLine{font-size:32px}}
 @media(max-width:390px){#hybridForm{display:grid;grid-template-columns:1fr}#expression{font-size:14px}}
-@media(max-width:510px){.hybrid{padding:14px}#headings{display:flex;flex-wrap:wrap}#headings button{flex:1 0 17%;font-size:13px}#hybridForm button{padding-inline:7px}#offsetBlocks,#direction{font-size:12px}#offsetExamples button{padding:4px 7px;font-size:12px}#offsetExamples button:last-child{margin-left:0}#headingLine.long{font-size:17px}}
+@media(max-width:510px){.hybrid{padding:14px}#headings{display:flex;flex-wrap:wrap}#headings button{flex:1 0 17%;font-size:13px}#hybridForm button{padding-inline:7px}#offsetBlocks,#direction{font-size:12px}#offsetExamples button{padding:4px 7px;font-size:12px}#offsetExamples button:last-child{margin-left:0}}
 .equivalent{border-block:1px solid var(--rule);padding:11px 0}
 #degs{font:17px var(--mono);color:var(--mint);overflow-wrap:anywhere}
 .fine{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .fine>*{padding-inline:4px;font-size:13px}
 #left{color:var(--mint)}#right{color:var(--blue)}
 .trig{padding:0}.trig summary{color:var(--mute);font:13px system-ui}.trig .coords{margin-top:10px}
-#headingLine.long{font-size:clamp(17px,1.8vw,23px)}
+
 #headingLine span{white-space:nowrap}
 #orbit .math{font-size:17px}
-@media(max-width:510px){.fine>*{font-size:12px}#orbit .math{font-size:20px}#headingLine.long{font-size:17px}#degs{font-size:14px}.equivalent{flex-wrap:wrap}}
+@media(max-width:510px){.fine>*{font-size:12px}#orbit .math{font-size:20px}#degs{font-size:14px}.equivalent{flex-wrap:wrap}}
 .readout.long div:first-child{font-size:clamp(12px,1.35vw,15px);letter-spacing:-.06em;align-self:center}
 @media(max-width:510px){.readout.long div:first-child{font-size:3vw}.modes button{min-height:44px}}
 
@@ -186,7 +186,8 @@ input,select,#range,#op,#fallback,select#step{font-size:max(16px,1rem)}
 #range{flex:1 1 12rem;max-width:100%}
 #random{flex:1 0 auto}
 .entries label{min-width:0}
-#orbit{touch-action:pinch-zoom}
+/* Moving SVG markers must not anchor the viewport during angle changes. */
+#orbit{touch-action:pinch-zoom;overflow-anchor:none}
 .note,#hybridHelp,#direction,#offsetBlocks,#canonical,.back,.trig summary,.entries label{font-size:.875rem;line-height:1.5}
 .intro p{font-size:1rem}
 #hybridForm input{min-width:0}
@@ -217,7 +218,7 @@ h1,h2,h3,.note,output,.formula span,.coords b,#steps,button{overflow-wrap:anywhe
  .hybrid .controls{gap:12px}
  #hybridForm{display:grid;grid-template-columns:1fr}
  #hybridForm input{width:100%}
- #headingLine span{white-space:normal}
+
  #offsetExamples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  #offsetExamples button:last-child{margin:0}
  .totals div{gap:8px}
@@ -254,6 +255,38 @@ h1,h2,h3,.note,output,.formula span,.coords b,#steps,button{overflow-wrap:anywhe
 @media(max-width:1020px){
  .fine{grid-template-columns:repeat(2,minmax(0,1fr))}
  #step{grid-column:span 2}
+}
+/* Size the changing measurements by available space, never by the angle.
+   Reserve two lines only where four blocks cannot fit on one. */
+.measure{container-type:inline-size;min-width:0}
+#headingLine{font-size:clamp(1rem,5cqi,1.75rem);line-height:1.35}
+#headingLine span{white-space:nowrap}
+#bearing,#degs,#position{font-variant-numeric:tabular-nums}
+#expression,#fields input,.entries input{font-size:max(16px,1rem)}
+#hint{min-block-size:2lh}
+@container(min-width:32rem){#hint{min-block-size:1lh}}
+@container(max-width:21rem){
+ #headingLine,#offsetBlocks{min-block-size:2lh}
+ #headingLine{font-size:clamp(1rem,6.6cqi,1.125rem);text-wrap:balance}
+ #offsetBlocks{text-wrap:balance}
+}
+@container(max-width:19rem){
+ .measure>.row,.equivalent{flex-direction:column;align-items:start;gap:4px}
+ #canonical{min-block-size:2lh;text-wrap:balance}
+}
+/* Both editors occupy one row on phones, including 320px screens. */
+@container(min-width:15rem){
+ #fields.entries{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #fields.single{min-block-size:calc(44px + 5px + 1.3125rem);align-items:end}
+ #fields.single span{line-height:44px}
+}
+@container(max-width:31rem){
+ .totals{grid-template-columns:1fr}
+ .totals div{display:flex;justify-content:space-between}
+}
+@media(max-width:760px){
+ .intro .formula{font-size:13px;line-height:1.55}
+ .coords div{flex-direction:column;gap:4px}
 }
 </style>
 </head>
@@ -485,7 +518,6 @@ function hybridView(a){
  const o=offset(a,heading);
  const line=$('headingLine');
  line.innerHTML='<b>'+letter(heading)+'</b>'+(o.neutral?'':' <i>'+o.sign+'</i> '+o.term.split(' · ').map(t=>'<span>'+t+'</span>').join(' · '));
- line.classList.toggle('long',o.text.length>17);
  $('bearing').textContent=a.deg+'°';
  $('direction').textContent=o.neutral?'On the reference axis':o.sign==='+'?'↶ Left · counterclockwise':'↷ Right · clockwise';
  $('offsetBlocks').textContent='Result  '+compact(a.n);
@@ -515,7 +547,7 @@ function applyHybrid(text){
  }catch(e){
   $('hybridHelp').textContent=e.message;
   $('hybridHelp').classList.add('error');
-  announce(e.message);$('expression').setAttribute('aria-invalid','true');$('expression').focus();
+  announce(e.message);$('expression').setAttribute('aria-invalid','true');$('expression').focus({preventScroll:true});
  }
 }
 for(const h of headings){
@@ -715,7 +747,8 @@ for(const id of ['a','b','factor'])$(id).oninput=calculate;
 $('op').onchange=calculate;$('example').onclick=example;
 $('load').onclick=()=>{writeBlocks($('a'),current.n);calculate()};
 $('use').onclick=()=>{
- mode=0;fields();render(fromN(result));$('value').focus({preventScroll:true});$('value').scrollIntoView({block:'center'});
+ mode=0;fields();render(fromN(result));
+ $('slider').focus({preventScroll:true});$('orbit').scrollIntoView({block:'nearest'});
 };
 // One plain-text record, with a manual fallback for file:// or denied clipboard access.
 function measurementLine(){
@@ -726,7 +759,7 @@ let reset;
 $('copy').onclick=async()=>{
  const text=measurementLine(),caption=$('copy').querySelector('span');
  try{await navigator.clipboard.writeText(text);caption.textContent='Copied ✓';announce('Measurement copied')}
- catch{const box=$('fallback');box.hidden=false;box.value=text;box.select();caption.textContent='Copy manually'}
+ catch{const box=$('fallback');box.hidden=false;box.value=text;box.focus({preventScroll:true});box.select();caption.textContent='Copy manually'}
  clearTimeout(reset);reset=setTimeout(()=>caption.textContent='Copy measure',2000);
 };
 scale();fields();render(current);example();

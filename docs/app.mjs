@@ -194,7 +194,7 @@ function update(n,replace=true){
       change(b.dataset.step);
       const next=document.querySelector('[data-index="'+k+'"] [data-step="'+b.dataset.step+'"]');
       const replacement=next&&!next.disabled?next:document.querySelector('[data-index="'+k+'"] input')||$('amount');
-      replacement.focus();
+      replacement.focus({preventScroll:true});
       $('live').textContent=valueText(data[mode]);
     });
     field.onfocus=()=>field.select();

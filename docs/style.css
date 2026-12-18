@@ -324,3 +324,28 @@ h1,h2,.question,.result,.feedback,.prompt,.expr,.note,footer,.blockname{overflow
  .bar nav{grid-template-columns:1fr}
  .bar nav a{justify-content:flex-start;padding-inline:12px}
 }
+/* Compact navigation while keeping the four tools visible without swiping. */
+@media(max-width:760px){
+ .bar{padding-block:6px;gap:5px 8px}
+ .bar .brand{font-size:20px;letter-spacing:-.8px}
+ .bar .tools button{padding-inline:7px}
+ .intro{padding-block:16px}
+ .intro-links{margin-top:8px}
+ .input input,.rounding select,.scales select{font-size:max(1rem,16px)}
+ .examples{align-items:center}
+ .number{justify-content:space-between}
+ .number input{font-size:clamp(26px,7vw,32px)}
+}
+@media(min-width:370px) and (max-width:540px){
+ .bar{grid-template-columns:auto minmax(0,1fr) auto}
+ .bar #angles{grid-area:1/2;display:flex;padding-inline:4px;line-height:1.25;text-align:center}
+ .bar .tools{grid-column:3}
+ .bar nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .bar nav a{flex-direction:column;gap:4px;font-size:.8125rem;padding:6px 0}
+}
+@media(min-width:761px) and (max-width:950px){
+ .number input{font-size:clamp(25px,3.55vw,34px)}
+ .number{gap:0}
+ .blockname{justify-content:center;text-align:center}
+ .block{grid-template-rows:1fr auto auto}
+}

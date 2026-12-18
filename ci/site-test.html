@@ -162,9 +162,19 @@ window.addEventListener('load',()=>{
     el('#step').value='1000000';
     for(const key of ['PageUp','ArrowRight'])el('#slider').dispatchEvent(new KeyboardEvent('keydown',{key}));
     assert(el('#degs').textContent==='15.001°','keyboard slider increments');
-    for(const width of [320,390,768,1024,1440]){
+    assert(dial.defaultView.getComputedStyle(el('#orbit')).overflowAnchor==='none','moving dial must not anchor scroll');
+    for(const width of [320,360,375,390,412,540,768,860,900,1024,1440]){
       document.querySelector('#angles').width=width;
       assert(dial.documentElement.scrollWidth<=width,'degree overflow '+width);
+      // Compare document coordinates so browser scroll anchoring cannot mask a layout jump.
+      const topOf=selector=>el(selector).getBoundingClientRect().top+dial.defaultView.scrollY;
+      const anchors=['#headings','#left','#presets','#random'];
+      const positions=anchors.map(topOf);
+      for(const btn of dial.querySelectorAll('#offsetExamples button,#presets button,#left,#right,#headings button,#modes button')){
+        btn.click();
+        anchors.forEach((key,i)=>assert(Math.abs(topOf(key)-positions[i])<1,
+          'angle jump '+width+' '+key+' after '+btn.textContent));
+      }
       for(const selector of ['#slider','#left','#headings button','#copy','#presets button']){
         assert(el(selector).getBoundingClientRect().height>=44,'degree target '+selector);
       }
