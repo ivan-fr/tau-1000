@@ -93,16 +93,27 @@ window.addEventListener('load',()=>{
     assert(!find('#results').hidden && find('#results').textContent.includes('500E-3'),'valid after invalid');
     go('btc');
     assert(find('#results').textContent.includes('1 234 567 sat'),'satoshis');
+    const view=frame.contentWindow;
+    frame.height=530;
+    const stableClick=selector=>{
+      const button=find(selector);
+      button.scrollIntoView({block:'center'});
+      const y=view.scrollY;
+      button.click();
+      assert(view.scrollY===y,'unexpected scroll after '+selector);
+    };
+    stableClick('[data-example="2"]');
+    stableClick('#random');
     go('quiz');
     for(let i=0;i<5;i++){
       assert(new Set([...doc().querySelectorAll('.choice')].map(x=>x.textContent)).size===4,'distinct choices');
-      find('.choice').click();
+      stableClick('.choice');
       assert(doc().querySelectorAll('.choice.right').length===1,'one answer');
       assert(doc().activeElement===find('#next') && find('#next').getAttribute('aria-describedby')==='answerFeedback','feedback focus');
-      find('#next').click();
-      assert(doc().activeElement===find('.question h2'),'focus next question');
+      stableClick('#next');
+      assert(doc().activeElement===find(i===4?'#scoreTitle':'.question h2'),'focus next question');
     }
-    find('#restart').click();
+    stableClick('#restart');
     assert(find('.choice'),'restart');
     const dial=document.querySelector('#angles').contentDocument;
     const el=s=>dial.querySelector(s);
@@ -201,6 +212,11 @@ window.addEventListener('load',()=>{
     assert(el('#result').textContent.startsWith('−(001°')&&el('#use').disabled,'negative result');
     el('#range').value='u';el('#random').click();
     assert(+el('#slider').value%1000===0 && +el('#slider').value<1000000,'random microdegrees');
+    el('#example').click();
+    el('#use').scrollIntoView({block:'center'});
+    const beforeApply=dial.defaultView.scrollY;
+    el('#use').click();
+    assert(dial.defaultView.scrollY===beforeApply,'apply result moved viewport');
     report.textContent='PASS';
   }catch(e){report.textContent='FAIL '+e.message}
 });

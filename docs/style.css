@@ -52,8 +52,8 @@ p{color:var(--muted);font-size:17px}
 .input{gap:14px}
 .input input{font:600 clamp(25px,3vw,39px)/1.2 var(--mono);padding:11px 17px;border-radius:12px;min-width:0;width:100%;border:1.5px solid var(--ink);letter-spacing:-1.4px;background:white}
 .primary,.secondary,.playlink{border:1.5px solid var(--ink);background:var(--accent);box-shadow:2px 3px 0 var(--ink);border-radius:12px;padding:13px 20px;white-space:nowrap;transition:.15s}
-.primary:hover,.secondary:hover,.playlink:hover,.choice:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:3px 4px 0 var(--ink)}
-.primary:active,.secondary:active,.playlink:active,.stepper:active{box-shadow:none;transform:translate(1px,2px)}
+.primary:hover,.secondary:hover,.playlink:hover,.choice:hover:not(:disabled){box-shadow:3px 4px 0 var(--ink)}
+.primary:active,.secondary:active,.playlink:active,.stepper:active{box-shadow:none}
 .input .primary{align-self:stretch;margin-bottom:3px}
 .secondary,.playlink{background:white}
 .examples{flex-wrap:wrap;gap:8px;margin-top:14px;color:var(--muted);font-size:14px}
@@ -150,7 +150,7 @@ a.enigma-link:focus-visible { outline:3px solid #119b80; outline-offset:3px }
 .scales legend{float:left;font:700 19px var(--mono);letter-spacing:-.04em;padding:0}
 .scales>div{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;flex:1}
 .scales label{position:relative;cursor:pointer}
-.scales input{position:absolute;opacity:0;width:1px;height:1px}
+.scales input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;scroll-margin:0;cursor:pointer}
 .scales span{display:block;text-align:center;border:1px solid var(--line);border-radius:9px;padding:10px 0;font-size:15px;font-weight:600;background:#f6f7f1}
 .scales label:hover span{border-color:var(--ink)}
 .scales :checked+span{background:var(--ink);color:white;box-shadow:inset 0 -3px var(--accent)}
@@ -349,3 +349,9 @@ h1,h2,.question,.result,.feedback,.prompt,.expr,.note,footer,.blockname{overflow
  .blockname{justify-content:center;text-align:center}
  .block{grid-template-rows:1fr auto auto}
 }
+
+/* Content below the controls changes on each tap. Do not anchor to a
+   result, the challenge feedback or the footer when rebuilding the lab. */
+main.wrap{overflow-anchor:none}
+.choices .choice{position:relative;padding-inline:24px}
+.choice:is(.right,.wrong)::before{position:absolute;left:8px}

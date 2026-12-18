@@ -186,6 +186,7 @@ input,select,#range,#op,#fallback,select#step{font-size:max(16px,1rem)}
 #range{flex:1 1 12rem;max-width:100%}
 #random{flex:1 0 auto}
 .entries label{min-width:0}
+main,footer{overflow-anchor:none}
 /* Moving SVG markers must not anchor the viewport during angle changes. */
 #orbit{touch-action:pinch-zoom;overflow-anchor:none}
 .note,#hybridHelp,#direction,#offsetBlocks,#canonical,.back,.trig summary,.entries label{font-size:.875rem;line-height:1.5}
@@ -389,7 +390,7 @@ h1,h2,h3,.note,output,.formula span,.coords b,#steps,button{overflow-wrap:anywhe
 <h3>Result</h3>
 <output id="result" aria-live="polite"></output>
 <div id="steps"></div>
-<button id="use">Show result on dial ↑</button>
+<button id="use">Apply result to dial</button>
 </div></div>
 </section>
 <details open>
@@ -547,7 +548,7 @@ function applyHybrid(text){
  }catch(e){
   $('hybridHelp').textContent=e.message;
   $('hybridHelp').classList.add('error');
-  announce(e.message);$('expression').setAttribute('aria-invalid','true');$('expression').focus({preventScroll:true});
+  announce(e.message);$('expression').setAttribute('aria-invalid','true');
  }
 }
 for(const h of headings){
@@ -746,9 +747,27 @@ makeBlocks($('a'),'A');makeBlocks($('b'),'B');
 for(const id of ['a','b','factor'])$(id).oninput=calculate;
 $('op').onchange=calculate;$('example').onclick=example;
 $('load').onclick=()=>{writeBlocks($('a'),current.n);calculate()};
+// Keep the visible bottom reachable when the new result is shorter than the
+// old one. Release the extra space as the reader scrolls back up. Never snap
+// the viewport back with scrollTo, which would interrupt a swipe.
+function reserveViewport(){
+  document.body.style.minHeight=scrollY>0 ? Math.ceil(scrollY+document.documentElement.clientHeight)+'px' : ''
+}
+document.addEventListener('click',event=>{
+  if(event.target.closest('button,summary,select'))reserveViewport()
+},true)
+window.addEventListener('scroll',()=>{
+  if(document.body.style.minHeight && scrollY+document.documentElement.clientHeight<parseFloat(document.body.style.minHeight)-1)
+    reserveViewport()
+},{passive:true})
+window.addEventListener('resize',()=>{if(document.body.style.minHeight)reserveViewport()})
+let appliedTimer;
 $('use').onclick=()=>{
  mode=0;fields();render(fromN(result));
- $('slider').focus({preventScroll:true});$('orbit').scrollIntoView({block:'nearest'});
+ $('use').textContent='Applied to dial ✓';
+ announce('Dial updated to '+current.deg+' degrees');
+ clearTimeout(appliedTimer);
+ appliedTimer=setTimeout(()=>$('use').textContent='Apply result to dial',1600);
 };
 // One plain-text record, with a manual fallback for file:// or denied clipboard access.
 function measurementLine(){
@@ -759,7 +778,7 @@ let reset;
 $('copy').onclick=async()=>{
  const text=measurementLine(),caption=$('copy').querySelector('span');
  try{await navigator.clipboard.writeText(text);caption.textContent='Copied ✓';announce('Measurement copied')}
- catch{const box=$('fallback');box.hidden=false;box.value=text;box.focus({preventScroll:true});box.select();caption.textContent='Copy manually'}
+ catch{const box=$('fallback');box.hidden=false;box.value=text;box.setSelectionRange(0,text.length);caption.textContent='Copy manually'}
  clearTimeout(reset);reset=setTimeout(()=>caption.textContent='Copy measure',2000);
 };
 scale();fields();render(current);example();

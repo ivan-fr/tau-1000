@@ -67,10 +67,24 @@ function showScale(){
     '<div'+(i && i===$('resolution').selectedIndex+1?' class="chosen"':'')+'><dt>1 '+name+
     '</dt><dd>'+(i?'':year)+show(base/1000n**BigInt(i))+' s</dd></div>').join('');
 }
+// Keep the visible bottom reachable when the new result is shorter than the
+// old one. Release the extra space as the reader scrolls back up. Never snap
+// the viewport back with scrollTo, which would interrupt a swipe.
+function reserveViewport(){
+  document.body.style.minHeight=scrollY>0 ? Math.ceil(scrollY+document.documentElement.clientHeight)+'px' : ''
+}
+document.addEventListener('click',event=>{
+  if(event.target.closest('button,summary,.scales label,header a[href^="#"]'))reserveViewport()
+},true)
+window.addEventListener('scroll',()=>{
+  if(document.body.style.minHeight && scrollY+document.documentElement.clientHeight<parseFloat(document.body.style.minHeight)-1)
+    reserveViewport()
+},{passive:true})
+window.addEventListener('resize',()=>{if(document.body.style.minHeight)reserveViewport()})
 function focusQuestion(){
-  const heading=$('lab').querySelector('h2')
+  const heading=$('scoreTitle')||$('lab').querySelector('h2')
   heading.tabIndex=-1
-  heading.focus()
+  heading.focus({preventScroll:true})
 }
 $('skip').onclick=e=>{
   e.preventDefault()
@@ -190,11 +204,12 @@ function update(n,replace=true){
   if(edit)document.querySelectorAll('.block').forEach(el=>{
     const k=Number(el.dataset.index), w=weight(k), field=el.querySelector('input');
     const change=delta=>update((x<0n?-1n:1n)*(abs(x)+BigInt(delta)*w));
-    el.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    el.querySelectorAll('button').forEach(b=>b.onclick=event=>{
       change(b.dataset.step);
       const next=document.querySelector('[data-index="'+k+'"] [data-step="'+b.dataset.step+'"]');
       const replacement=next&&!next.disabled?next:document.querySelector('[data-index="'+k+'"] input')||$('amount');
-      replacement.focus({preventScroll:true});
+      // A carry can remove a block. Never open the soft keyboard on a tap.
+      if(event.detail===0 || replacement.tagName==='BUTTON')replacement.focus({preventScroll:true});
       $('live').textContent=valueText(data[mode]);
     });
     field.onfocus=()=>field.select();
@@ -215,7 +230,7 @@ function update(n,replace=true){
         e.preventDefault()
         field.blur()
         const replacement=document.querySelector('[data-index="'+k+'"] input')||$('amount')
-        replacement.focus()
+        replacement.focus({preventScroll:true})
         $('live').textContent=valueText(data[mode])
       }
       if(e.key==='Escape'){field.value=field.defaultValue;field.setCustomValidity('');field.removeAttribute('aria-invalid');field.select()}
@@ -262,27 +277,32 @@ function start(){
 function quiz(){
   const {index,rounds,answers}=game;
   const score=answers.filter((v,i)=>v===rounds[i].values[0]).length;
-  if(index===rounds.length){
-    $('lab').innerHTML='<section class="panel inner"><div class="question"><h2>'+t('Ton score','Your score')+'</h2><div class="prompt">'+score+' / 5</div></div><div class="row"><p>'+t('Encore une série avec de nouveaux nombres ?','Try another round with new numbers?')+'</p><button id="restart" class="primary">'+t('Rejouer','Play again')+'</button></div></section>';
-    $('restart').onclick=()=>{start();focusQuestion()};return;
-  }
-  const q=rounds[index],x=q.values[0],answered=answers.length>index,ok=answers[index]===x;
+  // Keep the last question in place so the score appears beside the
+  // action that revealed it, even at the bottom of a small viewport.
+  const finished=index===rounds.length;
+  const round=finished?index-1:index;
+  const q=rounds[round],x=q.values[0],answered=answers.length>round,ok=answers[round]===x;
   const label=[
     t('Quel nombre lis-tu ?','Which number is this?'),
     t('Quelle écriture en blocs est exacte ?','Which blocks give this value?'),
     t('Additionne les blocs. Que vaut la somme ?','Add the blocks. What is the result?'),
     t('Quelle forme compacte correspond à ces blocs ?','Which compact form matches these blocks?'),
-    t('Quel exposant correspond à ce nombre ?','Which exponent matches this number?')][index];
-  const prompt=index===2 ? indexed(q.left)+' + '+indexed(q.right) : (index===1||index===4 ? show(x) : indexed(x));
-  const format=[show,indexed,indexed,compact,indexed][index];
+    t('Quel exposant correspond à ce nombre ?','Which exponent matches this number?')][round];
+  const prompt=round===2 ? indexed(q.left)+' + '+indexed(q.right) : (round===1||round===4 ? show(x) : indexed(x));
+  const format=[show,indexed,indexed,compact,indexed][round];
   const why=[
     t('E-3 indique des millièmes.','E-3 means thousandths.'),
     t('E-6 indique des millionièmes.','E-6 means millionths.'),
     t('1 000 blocs identiques donnent un bloc du niveau supérieur.','1,000 identical blocks make one block at the next level.'),
     t('Entre E-3 et E-9, les trois chiffres du bloc E-6 sont nuls.','Between E-3 and E-9, the three E-6 digits are zero.'),
-    t('Quatre groupes de trois zéros donnent 10¹².','Four groups of three zeros make 10¹².')][index];
-  $('lab').innerHTML='<section class="panel inner"><div class="topline"><span class="step">'+t('Défi ','Round ')+(index+1)+' / 5</span><div class="dots">'+rounds.map((r,i)=>'<i class="'+(i<answers.length?(answers[i]===r.values[0]?'right':'wrong'):index===i?'current':'')+'"></i>').join('')+'</div><span class="tag">Score '+score+'/5</span></div><div class="question"><h2>'+label+'</h2><div class="prompt">'+prompt+'</div></div><div class="choices">'+q.options.map((v,i)=>'<button data-answer="'+i+'" class="choice '+(answered?(v===x?'right':v===answers[index]?'wrong':''):'')+'" '+(answered?'disabled':'')+'>'+format(v)+'</button>').join('')+'</div><div class="feedback" aria-live="polite">'+(answered?'<p><b>'+(ok?t('Bravo ! ','Correct! '):t('Réponse : ','Answer: '))+format(x)+'</b> · '+why+'</p><button id="next" class="primary">'+(index===4?t('Voir le score','See score'):t('Suite','Next'))+icon('next')+'</button>':'')+'</div></section>';
-  document.querySelectorAll('[data-answer]').forEach(btn=>btn.onclick=()=>{game.answers.push(q.options[btn.dataset.answer]);quiz();const explanation=document.querySelector('.feedback p');explanation.id='answerFeedback';$('next').setAttribute('aria-describedby',explanation.id);$('next').focus()});
+    t('Quatre groupes de trois zéros donnent 10¹².','Four groups of three zeros make 10¹².')][round];
+  $('lab').innerHTML='<section class="panel inner"><div class="topline"><span class="step">'+t('Défi ','Round ')+(round+1)+' / 5</span><div class="dots">'+rounds.map((r,i)=>'<i class="'+(i<answers.length?(answers[i]===r.values[0]?'right':'wrong'):round===i?'current':'')+'"></i>').join('')+'</div><span class="tag">Score '+score+'/5</span></div><div class="question"><h2>'+label+'</h2><div class="prompt">'+prompt+'</div></div><div class="choices">'+q.options.map((v,i)=>'<button data-answer="'+i+'" class="choice '+(answered?(v===x?'right':v===answers[round]?'wrong':''):'')+'" '+(answered?'disabled':'')+'>'+format(v)+'</button>').join('')+'</div><div class="feedback" aria-live="polite">'+(answered&&!finished?'<p><b>'+(ok?t('Bravo ! ','Correct! '):t('Réponse : ','Answer: '))+format(x)+'</b> · '+why+'</p><button id="next" class="primary">'+(round===4?t('Voir le score','See score'):t('Suite','Next'))+icon('next')+'</button>':'')+'</div></section>';
+  if(finished){
+    $('lab').querySelector('.feedback').innerHTML='<h2 id="scoreTitle">'+t('Ton score','Your score')+' · '+score+' / 5</h2><button id="restart" class="primary">'+t('Rejouer','Play again')+'</button>';
+    $('restart').onclick=()=>{start();focusQuestion()};
+    return;
+  }
+  document.querySelectorAll('[data-answer]').forEach(btn=>btn.onclick=()=>{game.answers.push(q.options[btn.dataset.answer]);quiz();const explanation=document.querySelector('.feedback p');explanation.id='answerFeedback';$('next').setAttribute('aria-describedby',explanation.id);$('next').focus({preventScroll:true})});
   if(answered)$('next').onclick=()=>{game.index++;quiz();focusQuestion()};
 }
 $('lang').onclick=()=>{
@@ -290,5 +310,5 @@ $('lang').onclick=()=>{
   saveOptions();
   render();
 };
-window.addEventListener('hashchange',()=>{render();$('title').focus({preventScroll:true});window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{render();$('title').focus({preventScroll:true})});
 render();
