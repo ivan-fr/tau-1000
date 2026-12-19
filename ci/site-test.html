@@ -16,6 +16,9 @@ function enter(input,x){
 window.addEventListener('load',()=>{
   try{
     assert(doc().documentElement.lang==='en','default language');
+    const supportTitle=()=>find('#support-title').innerText.trim();
+    assert(supportTitle()==='Support Tau-1000 · τ³','support EN');
+    assert(decodeURIComponent(find('#support a').href)==='https://uniscan.cc/brc20/τ³','token explorer');
     assert(find('#title').textContent==='Play with numbers.','explorer');
     assert(doc().documentElement.scrollWidth<=390,'mobile overflow');
     find('#skip').click();
@@ -44,6 +47,7 @@ window.addEventListener('load',()=>{
     assert(find('.check').textContent.includes('723'),'check');
     find('#lang').click();
     assert(doc().documentElement.lang==='fr','French');
+    assert(supportTitle()==='Soutenir Tau-1000 · τ³','support FR');
     find('#lang').click();
     const go=id=>{
       const w=frame.contentWindow;

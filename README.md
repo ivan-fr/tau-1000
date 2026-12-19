@@ -38,6 +38,12 @@ The compact engineering form omits leading zeros. Each nonzero block runs from 0
 multiples of three. A leading minus applies to the whole record. Zero is
 `000E+0`. Keep the unit, measurement resolution and rounding policy separate.
 
+## Support Tau-1000 · τ³
+
+**τ³ (Tau Cubed)** is a BRC-20 token inspired by the three digits in each Tau-1000 block. [Check the mint status on UniScan](https://uniscan.cc/brc20/%CF%84%C2%B3).
+
+If supply remains, you can mint to your own Bitcoin wallet. Network fees apply. The author receives no direct tip from a mint. You can also support the project by [starring this repository](https://github.com/ivan-fr/tau-1000) or sharing an example from the [interactive lab](https://ivan-fr.github.io/tau-1000/).
+
 ## What Lean 4 proves
 
 | Theorem | Scope |
